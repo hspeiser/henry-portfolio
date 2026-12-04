@@ -22,7 +22,7 @@ export interface Project {
 // Update the categories for each project
 export const projects: Project[] = [
   {
-    title: "Hand-Built Outrunner Motor (Designed, Simulated and Wound by Hand)",
+    title: "Custom Outrunner Actuator (Designed, Simulated and Wound by Hand)",
     description:
       "A 12 slot, 14 pole outrunner motor made from scratch to feel why actuators are the hard part of robotics. Simulated in FEMM, glued from laser cut plates, wound by hand, then tested against its own simulation.",
     tags: ["Motor Design", "FEMM", "Electromagnetics", "CAD", "Machining", "ODrive", "Field Oriented Control", "Python"],

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import type React from "react"
 
-const title = "Hand-Built Outrunner Motor · Henry Speiser"
+const title = "Custom Outrunner Actuator · Henry Speiser"
 const description =
   "A 12 slot, 14 pole outrunner motor designed, simulated, glued and wound by hand, then tested against its own simulation."
 

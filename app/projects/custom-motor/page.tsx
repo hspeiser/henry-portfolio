@@ -99,7 +99,7 @@ export default function MotorPage() {
             <Label>Designed, simulated, machined, glued and wound by hand</Label>
           </div>
           <h1 className="mt-3 max-w-5xl text-4xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-5xl md:text-7xl">
-            Hand-Built Outrunner Motor
+            Custom Outrunner Actuator
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-snug text-foreground/70 md:text-xl">
             Actuators are around 70 percent of the cost of a robot. I read a lot about why, but I wanted to feel why they are so hard to
