@@ -163,7 +163,7 @@ export default function HowItWorks() {
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               className="aspect-square w-full"
               aria-label="Simulated magnetic field at the same rotor position"
               onPlay={() => setPlaying(true)}
