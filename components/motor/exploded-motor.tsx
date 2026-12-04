@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import { cn } from "@/lib/utils"
 import { mono } from "@/components/notebook"
 import type { ExplodeStage } from "@/lib/motor"
@@ -29,21 +28,49 @@ type Part = {
 
 function materialFor(name: string) {
   const std = (color: number, metalness: number, roughness: number) =>
-    new THREE.MeshStandardMaterial({ color, metalness, roughness })
-  if (name.startsWith("lam_")) return std(0x1f8f86, 0.35, 0.55)
-  if (name.startsWith("coil_")) return std(0xc9722e, 0.85, 0.38)
-  if (name.startsWith("mag_")) return std(0xc4c7cc, 1, 0.22)
-  if (name === "backiron") return std(0x1b1b1d, 0.7, 0.42)
-  if (name === "faceplate") return std(0xc9ccd1, 0.95, 0.5)
-  if (name === "mount") return std(0xd3d6da, 1, 0.32)
-  if (name === "shaft") return std(0xb4b8bf, 1, 0.2)
-  if (name === "p66") return std(0x9aa0a8, 1, 0.3)
+    new THREE.MeshStandardMaterial({ color, metalness, roughness, envMapIntensity: 1 })
+  if (name.startsWith("lam_")) return std(0x1c8179, 0.55, 0.42) // the teal varnish over steel
+  if (name.startsWith("coil_")) return std(0xc8773a, 1, 0.3)
+  if (name.startsWith("mag_")) return std(0xc9c6c0, 1, 0.2)
+  if (name === "backiron") return std(0x26262a, 1, 0.3)
+  if (name === "faceplate") return std(0xd4cec4, 1, 0.42)
+  if (name === "mount") return std(0xd4cec4, 1, 0.3)
+  if (name === "shaft") return std(0xcfd0d2, 1, 0.16)
+  if (name === "p66") return std(0xb9b6b0, 1, 0.28)
   if (name === "p67") return std(0xd8dade, 1, 0.2)
-  if (name.startsWith("bearing")) return std(0xaeb3ba, 1, 0.25)
-  if (name.startsWith("screw")) return std(0x2a2a2d, 0.9, 0.38)
-  if (name === "enc_pcb") return std(0x17603a, 0.2, 0.55)
+  if (name.startsWith("bearing")) return std(0xc4c4c6, 1, 0.2)
+  if (name.startsWith("screw")) return std(0x101012, 1, 0.3)
+  if (name === "enc_pcb") return std(0x17603a, 0.2, 0.5)
   if (name === "enc_cover") return std(0xbfc2c6, 0.1, 0.8)
-  return std(0x202022, 0.1, 0.85)
+  return std(0x1b1b1d, 0.2, 0.7)
+}
+
+// A dark studio: one big key light, a warm strip and a cool rim. Everything else is black,
+// so the metal picks up long highlights that fall off to nothing as the motor turns.
+function studioEnvironment(pmrem: THREE.PMREMGenerator) {
+  const studio = new THREE.Scene()
+  studio.background = new THREE.Color(0x101010)
+  const panel = (w: number, h: number, color: number, power: number, pos: [number, number, number]) => {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide, toneMapped: false })
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat)
+    mesh.position.set(...pos)
+    mesh.lookAt(0, 0, 0)
+    studio.add(mesh)
+  }
+  panel(16, 12, 0xffffff, 5, [6, 7, 9]) // key, up and to the right of the camera
+  panel(10, 10, 0xfff3e4, 1.6, [-3, 1, 12]) // soft fill from the camera side
+  panel(3, 18, 0xfff0dc, 5, [-11, 2, 2]) // warm strip on the left
+  panel(20, 3, 0xdfe9ff, 4, [0, -9, -4]) // cool rim from below and behind
+  panel(12, 6, 0xffffff, 2.5, [0, 11, -2]) // top
+  const tex = pmrem.fromScene(studio, 0.015).texture
+  studio.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (m.isMesh) {
+      m.geometry.dispose()
+      ;(m.material as THREE.Material).dispose()
+    }
+  })
+  return tex
 }
 
 export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeStage[]; modelUrl: string }) {
@@ -70,13 +97,13 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.05
+    renderer.toneMappingExposure = 1.25
 
     const scene = new THREE.Scene()
     const pmrem = new THREE.PMREMGenerator(renderer)
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    const key = new THREE.DirectionalLight(0xffffff, 1.6)
-    key.position.set(200, 300, 400)
+    scene.environment = studioEnvironment(pmrem)
+    const key = new THREE.DirectionalLight(0xffffff, 0.5)
+    key.position.set(300, 350, 300)
     scene.add(key)
 
     const camera = new THREE.PerspectiveCamera(22, 1, 10, 5000)
@@ -367,7 +394,7 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
 
   return (
     <div ref={sectionRef} style={{ height: `${stages.length * 95}vh` }} className="relative">
-      <div ref={stickyRef} className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden">
+      <div ref={stickyRef} className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden bg-black">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
 
         {status !== "ready" && (
