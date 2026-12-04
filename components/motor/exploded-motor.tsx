@@ -127,6 +127,8 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
           else radial.set(0, 0, 0)
           mesh.material = materialFor(name)
           const idx = parseInt(name.split("_")[1] ?? "0", 10) || 0
+          // the CAD models 33 plates, the real stack is 30
+          if (name.startsWith("lam_") && idx >= 30) mesh.visible = false
           const part = { mesh, name, center, radial, index: idx }
           parts.push(part)
           byName[name] = part

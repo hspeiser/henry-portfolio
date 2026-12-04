@@ -62,16 +62,16 @@ export const explodeStages: ExplodeStage[] = [
     body: "Twelve teeth with 20 turns each of 21 AWG magnet wire, all wound by hand. Four coils in series make a phase and the three phases meet in a star. With 12 slots and 14 poles the teeth never all line up with magnets at once, which keeps the cogging low.",
     callouts: [
       { id: "c-coil", pick: "^coil_", label: "20 turns, 21 AWG", side: "right" },
-      { id: "c-tooth", pick: "^lam_32$", label: "12 teeth", side: "left", at: "top" },
+      { id: "c-tooth", pick: "^lam_29$", label: "12 teeth", side: "left", at: "top" },
     ],
   },
   {
     id: "lams",
     kicker: "The core",
     title: "A stack of thin steel",
-    body: "The core is 0.76 mm steel plates, laser cut and glued one on top of the next. A solid block would also carry the field, but the changing field would drive currents through it and heat it up. Thin plates that are insulated from each other keep those currents small.",
+    body: "The core is 30 steel plates, each 0.76 mm thick, laser cut and glued one on top of the next. A solid block would also carry the field, but the changing field would drive currents through it and heat it up. Thin plates that are insulated from each other keep those currents small.",
     callouts: [
-      { id: "l-plate", pick: "^lam_", label: "0.76 mm plates", side: "left", at: "rim" },
+      { id: "l-plate", pick: "^lam_[0-2]\\d$", label: "30 plates, 0.76 mm each", side: "left", at: "rim" },
       { id: "l-clamp", pick: "^p47$", label: "Clamp ring", side: "right", at: "rim" },
     ],
   },
@@ -275,7 +275,7 @@ export const photos: Record<string, MotorPhoto> = {
 // Simulation against the bench. Sim values are the FEMM run of the profile that got cut.
 export const comparison: { what: string; sim: string; real: string; delta: string; note: string }[] = [
   { what: "Torque per amp", sim: "0.165 N·m/A", real: "0.145 N·m/A", delta: "−12%", note: "Peak phase amps. Follows directly from the flux." },
-  { what: "Magnet flux linkage", sim: "15.6 mWb", real: "13.8 mWb", delta: "−11%", note: "The biggest difference. See below." },
+  { what: "Magnet flux linkage", sim: "15.6 mWb", real: "13.8 mWb", delta: "−11%", note: "The biggest difference. The real stack is 30 plates, shorter than the simulated one." },
   { what: "Phase resistance", sim: "0.281 Ω", real: "0.256 Ω", delta: "−9%", note: "My end turns are shorter than the model assumed." },
   { what: "Phase inductance", sim: "0.299 mH", real: "0.308 mH", delta: "+3%", note: "Close, so the turn count is right." },
   { what: "Speed per volt", sim: "50.5 rpm/V", real: "57.3 rpm/V", delta: "+13%", note: "Less flux means it spins faster on the same voltage." },
@@ -297,10 +297,10 @@ export const lessons: { title: string; body: string }[] = [
 // Measured on the bench unless it says otherwise. Currents are peak phase amps.
 export const specs: { label: string; value: string }[] = [
   { label: "Layout", value: "12 slot, 14 pole outrunner" },
-  { label: "Size", value: "82 mm across, 25 mm stack" },
+  { label: "Size", value: "82 mm across, 23 mm stack" },
   { label: "Winding", value: "20 turns per tooth, 21 AWG, star" },
   { label: "Magnets", value: "14 × N42SH, 25.4 × 12.7 × 3.2 mm" },
-  { label: "Core", value: "0.76 mm mild steel plates" },
+  { label: "Core", value: "30 mild steel plates, 0.76 mm each" },
   { label: "Air gap", value: "1.2 mm, as designed" },
   { label: "Phase resistance", value: "0.256 Ω" },
   { label: "Phase inductance", value: "0.31 mH" },

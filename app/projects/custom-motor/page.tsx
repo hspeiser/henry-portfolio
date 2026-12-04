@@ -426,10 +426,11 @@ export default function MotorPage() {
 
           <Prose className="mt-12">
             <p>
-              <strong>Why is the flux low?</strong> I don&apos;t know for sure yet. The simulation is 2D and assumes a 1.2 mm air gap, a
-              full height stack and magnets at their datasheet strength. The real motor is probably a little short on each. A few tenths
-              of a millimetre of extra air gap would account for most of it. The plates being shorted together could also play a part,
-              but the back-EMF stays in a straight line with speed, so I think that shows up more as loss than as missing flux.
+              <strong>Why is the flux low?</strong> Mostly the stack height. The simulation assumed a 25.4 mm stack, the same length as the
+              magnets. I ended up gluing 30 plates, which is 22.9 mm, so there is about 10 percent less steel in the field than the
+              simulation had. The rest is probably a slightly bigger air gap than 1.2 mm and magnets a little under their datasheet
+              strength. The plates being shorted together could also play a part, but the back-EMF stays in a straight line with speed,
+              so I think that shows up more as loss than as missing flux.
 </p>
             <p>
               Cogging is about four times what the simulation predicted. An ideal 12 slot, 14 pole motor only cogs 84 times per turn, and
