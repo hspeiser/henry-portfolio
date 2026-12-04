@@ -22,6 +22,18 @@ export interface Project {
 // Update the categories for each project
 export const projects: Project[] = [
   {
+    title: "Hand-Built Outrunner Motor (Designed, Simulated and Wound by Hand)",
+    description:
+      "A 12 slot, 14 pole outrunner motor made from scratch to feel why actuators are the hard part of robotics. Simulated in FEMM, glued from laser cut plates, wound by hand, then tested against its own simulation.",
+    tags: ["Motor Design", "FEMM", "Electromagnetics", "CAD", "Machining", "ODrive", "Field Oriented Control", "Python"],
+    imageUrl: "/motor/cover.jpg",
+    slug: "custom-motor",
+    featured: true,
+    images: [],
+    videos: [{ url: "/motor/video/speed-sweep.mp4", description: "Stepping from 300 to 1,800 rpm during the back-EMF test." }],
+    categories: ["Mechanical", "Electronics", "Robotics"],
+  },
+  {
     title: "Anduril AI Grand Prix (25th of 3,000+)",
     description:
       "Autonomous drone racing for Anduril and DCL's AI Grand Prix. Flew a 17-gate course using only a camera and IMU at 30 Hz, finishing 25th out of more than 3,000 entries with a 35.37 second lap.",
