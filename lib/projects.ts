@@ -34,12 +34,13 @@ export const projects: Project[] = [
     categories: ["Mechanical", "Electronics", "Robotics"],
   },
   {
-    title: "Supersonic Rocket",
-    description: "Fully custom solid-state rocket with custom remote ignitors and parachute deployment system.",
+    title: "Supersonic Rocket (Propellant Mixed, Cast and Fired by Hand)",
+    description:
+      "A solid rocket motor we built from scratch, from sugar motors to APCP, tested on our own thrust stand against its simulation, then launched.",
     longDescription:
-      "I built and launched a rocket equipped with a custom altimeter and a wireless launch system, successfully breaking the sound barrier. To power the rocket, I developed APCP rocket fuel from scratch, formulating unique mixtures tailored to our specific rocket specifications. I also designed and fabricated a custom converging-diverging nozzle and casing, optimizing them for reusability and ease of manufacturing. To validate performance, I constructed a test stand to measure thrust and compare results with simulations. It was awesome.",
-    tags: ["KiCad", "Onshape", "OpenRocket", "Microcontrollers", "Rocket Propellant"],
-    imageUrl: `${baseUrl}/rocket_photos/launch_good.png`,
+      "With Het Satasiya, summer 2024. We went from sugar motors that kept blowing up to APCP propellant we mixed ourselves, in a machined aluminum case. Every fire went on a load cell thrust stand and got compared to an openMotor simulation. The nozzle kept failing until we switched to 3D printed steel, which matched the simulation at 150 newton-seconds. Then we put it in a rocket and launched it.",
+    tags: ["openMotor", "OpenRocket", "Onshape", "Rocket Propellant", "Load Cell", "Microcontrollers"],
+    imageUrl: "/rocket/cover.jpg",
     slug: "custom-rocket",
     featured: true,
     githubUrl: "https://github.com/hspeiser/rocket-development",
