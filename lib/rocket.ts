@@ -83,19 +83,12 @@ export const photos: Record<string, MotorPhoto> = {
     alt: "A PVC tube of cast propellant standing on a black printed base",
     caption: "Poured into a PVC tube on a printed base. The rod goes through the middle so the grain has a hole down the center.",
   },
-  petgBefore: {
-    file: "petg-before",
-    w: 1800,
-    h: 1535,
-    alt: "A white 3D printed nozzle held up before firing",
-    caption: "A 3D printed PETG nozzle before the fire.",
-  },
   petgAfter: {
     file: "petg-after",
     w: 1800,
     h: 1440,
-    alt: "The same nozzle after firing, melted open and black inside",
-    caption: "The same nozzle after. It melted almost instantly, but it looked good while it lasted.",
+    alt: "A white 3D printed nozzle after firing, melted open and black inside",
+    caption: "A 3D printed PETG nozzle after a fire. It melted almost instantly.",
   },
   standV1: {
     file: "stand-v1",

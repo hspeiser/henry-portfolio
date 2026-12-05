@@ -193,9 +193,8 @@ export default function RocketPage() {
             </Prose>
           </div>
 
-          <div className="mt-16 grid gap-6 md:mt-24 md:grid-cols-2 md:gap-8">
-            <Photo photo={photos.petgBefore} />
-            <Photo photo={photos.petgAfter} />
+          <div className="mt-16 md:mt-24">
+            <Photo photo={photos.petgAfter} className="mx-auto max-w-2xl" />
           </div>
 
           <Prose className="mt-12">
