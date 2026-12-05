@@ -380,6 +380,7 @@ export default function RocketPage() {
           <div className="mt-6 md:mt-8">
             <ThrustVideo
               file="steel-fire"
+              readout="right"
               measured={burns.apcp_steel.points as Pts}
               sim={data.sim.A1 as Pts}
               ignition={1.4}

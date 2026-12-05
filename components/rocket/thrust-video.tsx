@@ -31,6 +31,7 @@ export default function ThrustVideo({
   maxN = 140,
   burnEnd,
   caption,
+  readout = "left",
 }: {
   file: string
   measured: Pts
@@ -40,6 +41,7 @@ export default function ThrustVideo({
   maxN?: number
   burnEnd: number // seconds after ignition when the readout says burned out
   caption: string
+  readout?: "left" | "right" // which top corner the thrust number sits in, so it doesn't cover the motor
 }) {
   const DURATION = duration
   const IGNITION = ignition
@@ -109,7 +111,7 @@ export default function ThrustVideo({
             onPause={() => setPlaying(false)}
           />
           <PosterCover src={`${ROCKET_ASSETS}/video/${file}.jpg`} ready={ready} />
-          <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-background/80 px-3 py-2 backdrop-blur md:left-5 md:top-5 md:px-4 md:py-3">
+          <div className={cn("pointer-events-none absolute top-3 rounded-xl bg-background/80 px-3 py-2 backdrop-blur md:top-5 md:px-4 md:py-3", readout === "right" ? "right-3 md:right-5" : "left-3 md:left-5")}>
             <div className={cn(mono.className, "text-[10px] uppercase tracking-[0.08em] text-foreground/55")}>Measured thrust</div>
             <div className={cn(mono.className, "text-3xl tabular-nums leading-none md:text-5xl")}>
               {now.toFixed(0)}
