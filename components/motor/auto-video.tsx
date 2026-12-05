@@ -5,6 +5,7 @@ import { Pause, Play, Volume2, VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { MOTOR_ASSETS, MOTOR_SLUG } from "@/lib/motor"
 import { trackEvent } from "@/lib/analytics"
+import { PosterCover, useVideoReady } from "@/components/video-poster"
 
 // Plays muted while it is on screen and pauses when it scrolls away.
 export default function AutoVideo({
@@ -23,6 +24,7 @@ export default function AutoVideo({
   sound?: boolean
 }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const ready = useVideoReady(ref)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
 
@@ -61,6 +63,7 @@ export default function AutoVideo({
         }}
         onPause={() => setPlaying(false)}
       />
+      <PosterCover src={`${base}/video/${file}.jpg`} ready={ready} />
       <div className="absolute bottom-3 right-3 flex gap-2">
         <button type="button" onClick={() => (playing ? ref.current?.pause() : ref.current?.play())} aria-label={playing ? "Pause" : "Play"} className={button}>
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}

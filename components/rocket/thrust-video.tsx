@@ -7,6 +7,7 @@ import { mono } from "@/components/notebook"
 import { ROCKET_ASSETS, ROCKET_SLUG } from "@/lib/rocket"
 import { trackEvent } from "@/lib/analytics"
 import { INK } from "@/components/motor/charts"
+import { PosterCover, useVideoReady } from "@/components/video-poster"
 
 // A test fire with the load cell log from the same burn drawn over it. Each clip was lined up by
 // the flame itself: where it lights and where it goes out against where the log starts and stops.
@@ -44,6 +45,7 @@ export default function ThrustVideo({
   const IGNITION = ignition
   const MAX_N = maxN
   const videoRef = useRef<HTMLVideoElement>(null)
+  const ready = useVideoReady(videoRef)
   const [t, setT] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
@@ -106,6 +108,7 @@ export default function ThrustVideo({
             }}
             onPause={() => setPlaying(false)}
           />
+          <PosterCover src={`${ROCKET_ASSETS}/video/${file}.jpg`} ready={ready} />
           <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-background/80 px-3 py-2 backdrop-blur md:left-5 md:top-5 md:px-4 md:py-3">
             <div className={cn(mono.className, "text-[10px] uppercase tracking-[0.08em] text-foreground/55")}>Measured thrust</div>
             <div className={cn(mono.className, "text-3xl tabular-nums leading-none md:text-5xl")}>

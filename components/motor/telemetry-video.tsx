@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { mono } from "@/components/notebook"
 import { MOTOR_ASSETS, MOTOR_SLUG } from "@/lib/motor"
 import { trackEvent } from "@/lib/analytics"
+import { PosterCover, useVideoReady } from "@/components/video-poster"
 
 // The clip was shot during the back-EMF test. The readout is the controller's own
 // log from the same 39 seconds, lined up using the motor's pitch in the audio track.
@@ -32,6 +33,7 @@ function sample(t: number) {
 
 export default function TelemetryVideo() {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const ready = useVideoReady(videoRef)
   const [t, setT] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
@@ -93,6 +95,7 @@ export default function TelemetryVideo() {
             }}
             onPause={() => setPlaying(false)}
           />
+          <PosterCover src={`${MOTOR_ASSETS}/video/speed-sweep.jpg`} ready={ready} />
           <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-background/80 px-3 py-2 backdrop-blur md:left-5 md:top-5 md:px-4 md:py-3">
             <div className={cn(mono.className, "text-[10px] uppercase tracking-[0.08em] text-foreground/55")}>Logged speed</div>
             <div className={cn(mono.className, "text-3xl tabular-nums leading-none md:text-5xl")}>

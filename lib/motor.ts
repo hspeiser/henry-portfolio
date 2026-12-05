@@ -139,7 +139,7 @@ export const photos: Record<string, MotorPhoto> = {
     notes: [
       { x: 0.37, y: 0.45, lx: 0.96, ly: 0.64, label: "3D printed gluing jig" },
       { x: 0.28, y: 0.32, lx: 0.04, ly: 0.08, label: "PTFE tape so the epoxy doesn't stick to the jig" },
-      { x: 0.5, y: 0.6, lx: 0.96, ly: 0.9, label: "First plate" },
+      { x: 0.5, y: 0.6, lx: 0.96, ly: 0.78, label: "First plate" },
     ],
   },
   stackClamped: {
@@ -150,8 +150,8 @@ export const photos: Record<string, MotorPhoto> = {
     caption: "The whole stack glued and bolted between two printed plates while the epoxy cures. The tan stuff sticking out is PTFE tape, so the epoxy doesn't stick to the 3D print and I can get the stack back out.",
     notes: [
       { x: 0.58, y: 0.43, lx: 0.96, ly: 0.14, label: "One bolt does all the clamping" },
-      { x: 0.61, y: 0.61, lx: 0.96, ly: 0.86, label: "PTFE tape so the stack comes off the jig" },
-      { x: 0.33, y: 0.5, lx: 0.04, ly: 0.14, label: "Structural epoxy between every plate" },
+      { x: 0.61, y: 0.61, lx: 0.96, ly: 0.78, label: "PTFE tape so the stack comes off the jig" },
+      { x: 0.33, y: 0.5, lx: 0.04, ly: 0.3, label: "Structural epoxy between every plate" },
     ],
   },
   magnetJig: {
@@ -195,7 +195,7 @@ export const photos: Record<string, MotorPhoto> = {
     alt: "A toaster oven converted to a reflow oven with test plates inside",
     caption: "The reflow oven I built in high school from an old Black and Decker toaster oven, with bigger solid state relays and a thermocouple controller. I used it to hold the right temperature for curing the varnish.",
     notes: [
-      { x: 0.86, y: 0.3, lx: 0.62, ly: 0.1, label: "Controller holding 200 °C" },
+      { x: 0.86, y: 0.3, lx: 0.96, ly: 0.2, label: "Controller holding 200 °C" },
       { x: 0.37, y: 0.16, lx: 0.04, ly: 0.06, label: "Very important sign" },
       { x: 0.4, y: 0.39, lx: 0.04, ly: 0.74, label: "Varnish test plates" },
     ],
@@ -216,7 +216,7 @@ export const photos: Record<string, MotorPhoto> = {
     notes: [
       { x: 0.19, y: 0.34, lx: 0.04, ly: 0.12, label: "PTFE tape slot liner" },
       { x: 0.36, y: 0.72, lx: 0.04, ly: 0.9, label: "Varnish on every outside face" },
-      { x: 0.44, y: 0.42, lx: 0.96, ly: 0.14, label: "Bore has to stay clean to fit the hub" },
+      { x: 0.44, y: 0.42, lx: 0.96, ly: 0.28, label: "Bore has to stay clean to fit the hub" },
     ],
   },
   blackTape: {

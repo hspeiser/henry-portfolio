@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react"
 import { Pause, Play, Volume2, VolumeX } from "lucide-react"
 import { MOTOR_ASSETS, MOTOR_SLUG } from "@/lib/motor"
 import { trackEvent } from "@/lib/analytics"
+import { PosterCover, useVideoReady } from "@/components/video-poster"
 
 // The burst clip beside whatever data goes with it. There is no controller log of this
 // exact run, so the chart passed in as children is from a later run of the same test.
 
 export default function BurstVideo({ children }: { children?: React.ReactNode }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const ready = useVideoReady(videoRef)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
 
@@ -46,6 +48,7 @@ export default function BurstVideo({ children }: { children?: React.ReactNode })
             }}
             onPause={() => setPlaying(false)}
           />
+          <PosterCover src={`${MOTOR_ASSETS}/video/first-48v.jpg`} ready={ready} />
           <div className="absolute bottom-3 right-3 flex gap-2">
             <button
               type="button"

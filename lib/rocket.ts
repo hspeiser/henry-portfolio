@@ -124,7 +124,7 @@ export const photos: Record<string, MotorPhoto> = {
     caption: "The igniter board, getting tested off a 4 cell pack.",
     notes: [
       { x: 0.42, y: 0.62, lx: 0.06, ly: 0.9, label: "Pico and radio" },
-      { x: 0.82, y: 0.66, lx: 0.96, ly: 0.92, label: "18650 cells" },
+      { x: 0.82, y: 0.66, lx: 0.96, ly: 0.44, label: "18650 cells" },
     ],
   },
   igniterPair: {
@@ -184,7 +184,7 @@ export const photos: Record<string, MotorPhoto> = {
     caption: "The right size nozzle from both ends.",
     notes: [
       { x: 0.27, y: 0.38, lx: 0.06, ly: 0.9, label: "Inlet, faces the grain" },
-      { x: 0.57, y: 0.33, lx: 0.94, ly: 0.9, label: "Exit" },
+      { x: 0.57, y: 0.33, lx: 0.94, ly: 0.74, label: "Exit" },
     ],
   },
   oversizedFace: {
@@ -238,7 +238,7 @@ export const photos: Record<string, MotorPhoto> = {
     caption: "Everything that goes into the motor, laid out the morning of the launch.",
     notes: [
       { x: 0.43, y: 0.66, lx: 0.2, ly: 0.94, label: "Aluminum case" },
-      { x: 0.6, y: 0.67, lx: 0.8, ly: 0.94, label: "Phenolic liner" },
+      { x: 0.61, y: 0.62, lx: 0.96, ly: 0.6, label: "Phenolic liner" },
       { x: 0.36, y: 0.74, lx: 0.06, ly: 0.5, label: "O-rings and snap rings" },
       { x: 0.47, y: 0.38, lx: 0.46, ly: 0.08, label: "Nozzles and back caps" },
     ],

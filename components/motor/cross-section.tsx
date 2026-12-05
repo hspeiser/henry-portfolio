@@ -6,6 +6,7 @@ import geo from "@/lib/motor-geometry.json"
 import { cn } from "@/lib/utils"
 import { mono } from "@/components/notebook"
 import { MOTOR_ASSETS } from "@/lib/motor"
+import { PosterCover, useVideoReady } from "@/components/video-poster"
 
 // Left: the real lamination outline, straight from the DXF that got laser cut, with the
 // magnets and the three phases drawn in. Right: the FEMM field solved at the same rotor
@@ -57,6 +58,7 @@ function Tag({ children, className }: { children: React.ReactNode; className?: s
 
 export default function HowItWorks() {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const ready = useVideoReady(videoRef)
   const [angle, setAngle] = useState(SIM_START)
   const [playing, setPlaying] = useState(false)
   const offset = useMemo(bestOffset, [])
@@ -170,6 +172,7 @@ export default function HowItWorks() {
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
             />
+            <PosterCover src={`${MOTOR_ASSETS}/sim/field.jpg`} ready={ready} />
             {/* the same marker dot as the drawing on the left, riding on the simulated rotor */}
             <svg viewBox="-43 -43 86 86" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
               <g transform={`rotate(${-angle})`}>
