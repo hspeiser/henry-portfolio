@@ -447,6 +447,7 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
       composer.render()
 
       // callouts follow whichever matching part currently faces the camera best
+      const stacked: { el: HTMLDivElement; sy: number; cx: number; half: number; top?: number }[] = []
       for (let si = 0; si < N; si++) {
         const active = si === s ? 1 : 0
         for (const c of stages[si].callouts) {
@@ -504,10 +505,29 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
             const half = (el.dataset.w ? +el.dataset.w : (el.dataset.w = String(el.querySelector("[data-text]")?.clientWidth ?? 80), +el.dataset.w)) / 2
             const cx = Math.min(width - half - 8, Math.max(half + 8, sx))
             el.style.setProperty("--dx", `${(cx - sx).toFixed(1)}px`)
+            stacked.push({ el, sy, cx, half })
           }
           const settle = clamp01((x - (si - 0.4)) / 0.5) * clamp01((si + 0.6 - x) / 0.25)
           el.style.opacity = String(ease(settle))
         }
+      }
+      // phones: every label sits above its dot, so lift any that would land on a neighbour
+      stacked.sort((a, b) => b.sy - a.sy)
+      for (let i = 0; i < stacked.length; i++) {
+        const it = stacked[i]
+        let top = it.sy - 28
+        for (let moved = true; moved; ) {
+          moved = false
+          for (let j = 0; j < i; j++) {
+            const o = stacked[j]
+            if (Math.abs(o.cx - it.cx) < o.half + it.half + 6 && Math.abs(o.top! - top) < 26) {
+              top = o.top! - 26
+              moved = true
+            }
+          }
+        }
+        it.top = top
+        it.el.style.setProperty("--len", `${(it.sy - top).toFixed(0)}px`)
       }
     }
     raf = requestAnimationFrame(frame)
@@ -563,7 +583,10 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
                     isWide && c.side === "up" && "left-0 bottom-1 flex-col-reverse items-start",
                   )}
                 >
-                  <span className={cn("bg-signal/80", !isWide || c.side === "up" ? "h-7 w-px md:h-12" : "h-px w-6 md:w-12")} />
+                  <span
+                    style={!isWide ? { height: "var(--len, 28px)" } : undefined}
+                    className={cn("bg-signal/80", !isWide ? "w-px" : c.side === "up" ? "h-7 w-px md:h-12" : "h-px w-6 md:w-12")}
+                  />
                   <span
                     data-text
                     style={!isWide ? { transform: "translateX(var(--dx, 0px))" } : undefined}
