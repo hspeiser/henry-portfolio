@@ -132,9 +132,9 @@ export default function MotorPage() {
       </div>
 
       {/* Exploded view */}
-      <div className="border-y border-foreground/15">
+      <div id="assembly" className="scroll-mt-14 border-y border-foreground/15 bg-black">
         <div className="mx-auto max-w-[1400px]">
-          <ExplodedMotor stages={explodeStages} modelUrl={`${MOTOR_ASSETS}/motor.glb`} />
+          <ExplodedMotor stages={explodeStages} modelUrl={`${MOTOR_ASSETS}/motor-hq.glb`} />
         </div>
       </div>
 

@@ -27,7 +27,7 @@ export const explodeStages: ExplodeStage[] = [
     id: "whole",
     kicker: "Keep scrolling",
     title: "One outrunner, 82 mm across",
-    body: "In an outrunner the outside spins and the inside stays put. The black can is the rotor. The coils sit still in the middle.",
+    body: "In an outrunner the outside spins and the inside stays put. The dark steel can is the rotor. The coils sit still in the middle.",
     callouts: [
       { id: "w-can", pick: "^backiron$", label: "Rotor can", side: "up", at: "rim" },
       { id: "w-shaft", pick: "^shaft$", label: "Output shaft", side: "right", at: "top" },
@@ -71,7 +71,7 @@ export const explodeStages: ExplodeStage[] = [
     title: "A stack of thin steel",
     body: "The core is 30 steel plates, each 0.76 mm thick, laser cut and glued one on top of the next. A solid block would also carry the field, but the changing field would drive currents through it and heat it up. Thin plates that are insulated from each other keep those currents small.",
     callouts: [
-      { id: "l-plate", pick: "^lam_[0-2]\\d$", label: "30 plates, 0.76 mm each", side: "left", at: "rim" },
+      { id: "l-plate", pick: "^lam_[0-2]\\d$", label: "30 plates, 0.76 mm each", side: "up", at: "rim" },
       { id: "l-clamp", pick: "^p47$", label: "Clamp ring", side: "right", at: "rim" },
     ],
   },
@@ -83,8 +83,8 @@ export const explodeStages: ExplodeStage[] = [
     callouts: [
       { id: "f-hub", pick: "^mount$", label: "Hub", side: "up", at: "rim" },
       { id: "f-bearing", pick: "^bearing_", label: "Two bearings", side: "right" },
-      { id: "f-mag", pick: "^p67$", label: "Encoder magnet", side: "left" },
-      { id: "f-enc", pick: "^enc_pcb$", label: "Encoder board", side: "right" },
+      { id: "f-mag", pick: "^p67$", label: "Encoder magnet", side: "up" },
+      { id: "f-enc", pick: "^enc_pcb$", label: "Encoder board", side: "left" },
     ],
   },
   {
@@ -185,7 +185,8 @@ export const photos: Record<string, MotorPhoto> = {
     w: 1304,
     h: 2000,
     alt: "Three test plates sprayed with teal insulating varnish on cardboard",
-    caption: "Spare plates I used to test how thick the varnish needed to be.",
+    caption: "Spare plates I used to test how thick the varnish needed to be. I also misread the cure temperature as 300 Celsius instead of 300 Fahrenheit. The oven only goes to 200 Celsius, so I ran it there and burned the varnish. Reading is hard.",
+    notes: [{ x: 0.63, y: 0.42, lx: 0.6, ly: 0.585, label: "Burned and bubbled" }],
   },
   oven: {
     file: "oven",
@@ -244,7 +245,7 @@ export const photos: Record<string, MotorPhoto> = {
     alt: "Stator being wound in a vise with labelled wire ends and a winding diagram on a laptop",
     caption: "Partway through winding. Every wire end gets a labeled tape flag so I know which coil and phase it belongs to.",
     notes: [
-      { x: 0.15, y: 0.24, lx: 0.04, ly: 0.07, label: "Tally marks to keep count of turns" },
+      { x: 0.15, y: 0.24, lx: 0.04, ly: 0.07, label: "Tally marks, because counting to 20 is hard" },
       { x: 0.89, y: 0.11, lx: 0.96, ly: 0.36, label: "Winding diagram" },
       { x: 0.7, y: 0.1, lx: 0.96, ly: 0.25, label: "A flag on every loose end" },
       { x: 0.49, y: 0.76, lx: 0.04, ly: 0.9, label: "20 turns on each tooth" },

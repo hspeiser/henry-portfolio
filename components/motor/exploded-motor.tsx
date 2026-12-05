@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js"
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js"
 import { cn } from "@/lib/utils"
 import { mono } from "@/components/notebook"
 import type { ExplodeStage } from "@/lib/motor"
@@ -26,23 +31,66 @@ type Part = {
   index: number
 }
 
+// Same colours and finishes as the path traced reference scene.
 function materialFor(name: string) {
-  const std = (color: number, metalness: number, roughness: number) =>
-    new THREE.MeshStandardMaterial({ color, metalness, roughness, envMapIntensity: 1 })
-  if (name.startsWith("lam_")) return std(0x1c8179, 0.55, 0.42) // the teal varnish over steel
-  if (name.startsWith("coil_")) return std(0xc8773a, 1, 0.3)
-  if (name.startsWith("mag_")) return std(0xc9c6c0, 1, 0.2)
-  if (name === "backiron") return std(0x26262a, 1, 0.3)
-  if (name === "faceplate") return std(0xd4cec4, 1, 0.42)
-  if (name === "mount") return std(0xd4cec4, 1, 0.3)
-  if (name === "shaft") return std(0xcfd0d2, 1, 0.16)
-  if (name === "p66") return std(0xb9b6b0, 1, 0.28)
-  if (name === "p67") return std(0xd8dade, 1, 0.2)
-  if (name.startsWith("bearing")) return std(0xc4c4c6, 1, 0.2)
-  if (name.startsWith("screw")) return std(0x101012, 1, 0.3)
-  if (name === "enc_pcb") return std(0x17603a, 0.2, 0.5)
-  if (name === "enc_cover") return std(0xbfc2c6, 0.1, 0.8)
-  return std(0x1b1b1d, 0.2, 0.7)
+  const metal = (color: number, roughness: number) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness })
+  const coated = (color: number, metalness: number, roughness: number, clearcoat: number) =>
+    new THREE.MeshPhysicalMaterial({ color, metalness, roughness, clearcoat, clearcoatRoughness: 0.15 })
+  if (name.startsWith("lam_")) return dim(coated(0x0b7468, 0.1, 0.58, 0.12), 0.5) // the teal varnish over steel
+  if (name.startsWith("coil_")) return wireMaterial(coated(0xc46a28, 1, 0.3, 0.3))
+  if (name.startsWith("mag_")) return new THREE.MeshStandardMaterial({ color: 0xc9c6c0, metalness: 1, roughness: 0.2 })
+  if (name === "backiron") return metal(0x8e8b85, 0.36)
+  if (name === "faceplate") return metal(0xc4beb4, 0.3)
+  if (name === "mount") return metal(0xc4beb4, 0.28)
+  if (name === "shaft") return metal(0xcfd0d2, 0.14)
+  if (name === "p66") return metal(0xb9b6b0, 0.28)
+  if (name === "p67") return metal(0xd8dade, 0.2)
+  if (name.startsWith("bearing")) return metal(0xc4c4c6, 0.18)
+  if (name.startsWith("screw")) return dim(metal(0x121214, 0.4), 0.6)
+  if (name === "enc_pcb") return coated(0x17603a, 0, 0.45, 0.4)
+  if (name === "enc_cover") return new THREE.MeshStandardMaterial({ color: 0xbfc2c6, metalness: 0, roughness: 0.6 })
+  return dim(new THREE.MeshStandardMaterial({ color: 0x0c0c0d, metalness: 0, roughness: 0.6 }), 0.45)
+}
+
+// how much of the studio a finish picks up; kept so the hide-inside-the-can dimming can scale it
+function dim<T extends THREE.MeshStandardMaterial>(m: T, k: number): T {
+  m.userData.env = k
+  m.envMapIntensity = k
+  return m
+}
+
+// Copper with the wire layers showing. The layers stack outward from the motor axis, so the
+// ridges are a function of distance from it: one round ridge per wire diameter, with the valleys
+// between wires darker. Done in the shader because the CAD coil is a plain solid.
+function wireMaterial<T extends THREE.MeshStandardMaterial>(m: T): T {
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWirePos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWirePos = position;")
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWirePos;")
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        {
+          float r = length(vWirePos.xy);
+          float ph = r * 3.14159265 / 0.78;
+          float h = abs(sin(ph));
+          // fade the ridges out where they get smaller than a pixel, so they never shimmer
+          float keep = 1.0 - smoothstep(0.35, 0.9, fwidth(ph));
+          vec2 dH = vec2(dFdx(h), dFdy(h)) * 0.9 * keep;
+          vec3 sx = dFdx(-vViewPosition);
+          vec3 sy = dFdy(-vViewPosition);
+          vec3 r1 = cross(sy, normal);
+          vec3 r2 = cross(normal, sx);
+          float det = dot(sx, r1);
+          vec3 grad = sign(det) * (dH.x * r1 + dH.y * r2);
+          normal = normalize(abs(det) * normal - grad * 0.55);
+          diffuseColor.rgb *= mix(1.0, 0.45 + 0.55 * smoothstep(0.0, 0.5, h), keep);
+        }`,
+      )
+  }
+  return m
 }
 
 // A dark studio: one big key light, a warm strip and a cool rim. Everything else is black,
@@ -96,17 +144,74 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
       return
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.25
+    renderer.toneMapping = THREE.NoToneMapping // done in the last pass, see below
 
     const scene = new THREE.Scene()
+    let disposed = false
     const pmrem = new THREE.PMREMGenerator(renderer)
-    scene.environment = studioEnvironment(pmrem)
-    const key = new THREE.DirectionalLight(0xffffff, 0.5)
-    key.position.set(300, 350, 300)
-    scene.add(key)
+    scene.environment = studioEnvironment(pmrem) // stand-in until the studio file for this layout arrives
+    // The studio: the softbox rig from the reference render, one file per layout because the rig
+    // is set up around the camera.
+    const studios: Partial<Record<"wide" | "tall", THREE.Texture>> = {}
+    let studioFor: "wide" | "tall" | null = null
+    const useStudio = (which: "wide" | "tall") => {
+      studioFor = which
+      const have = studios[which]
+      if (have) {
+        scene.environment = have
+        return
+      }
+      new RGBELoader().load(modelUrl.replace(/[^/]+$/, `studio-${which}.hdr`), (hdr) => {
+        if (disposed) return hdr.dispose()
+        hdr.mapping = THREE.EquirectangularReflectionMapping
+        const tex = pmrem.fromEquirectangular(hdr).texture
+        hdr.dispose()
+        studios[which] = tex
+        if (studioFor === which) scene.environment = tex
+      })
+    }
 
     const camera = new THREE.PerspectiveCamera(22, 1, 10, 5000)
+    // ambient occlusion darkens the gaps between parts and the inside of the can. Larger screens
+    // only: it is too heavy for phones.
+    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
+    composer.addPass(new RenderPass(scene, camera))
+    const ao = new GTAOPass(scene, camera, 2, 2)
+    ao.blendIntensity = 1
+    ao.updateGtaoMaterial({ radius: 22, distanceExponent: 1.1, thickness: 5, scale: 1.4, samples: 16 })
+    composer.addPass(ao)
+    // Tone curve: AgX with Blender's "Medium High Contrast" look, which is a 1.2x contrast around
+    // mid grey applied in the log domain, before the highlights roll off. Same maths as three's AgX
+    // with that one extra line, so the colours match the path traced reference.
+    const grade = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, exposure: { value: 0.86 } },
+      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float exposure; varying vec2 vUv;
+        const mat3 SRGB_TO_REC2020 = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+        const mat3 REC2020_TO_SRGB = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+        const mat3 INSET = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+        const mat3 OUTSET = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+        vec3 sigmoid(vec3 x) {
+          vec3 x2 = x * x; vec3 x4 = x2 * x2;
+          return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
+        }
+        void main() {
+          vec4 t = texture2D(tDiffuse, vUv);
+          vec3 c = INSET * (SRGB_TO_REC2020 * (t.rgb * exposure));
+          c = log2(max(c, 1e-10));
+          const float GREY = -2.473931; // log2(0.18)
+          c = (c - GREY) * 1.2 + GREY;
+          c = clamp((c + 12.47393) / (4.026069 + 12.47393), 0.0, 1.0);
+          c = OUTSET * sigmoid(c);
+          c = REC2020_TO_SRGB * pow(max(vec3(0.0), c), vec3(2.2));
+          // a little extra colour on top, the dark background can take it
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          c = clamp(mix(vec3(l), c, 1.28), 0.0, 1.0);
+          c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+          gl_FragColor = vec4(c, 1.0);
+        }`,
+    })
+    composer.addPass(grade)
     const root = new THREE.Group() // tilts the motor axis on screen
     const spin = new THREE.Group() // scroll driven rotation about the axis
     const rotor = new THREE.Group() // the bits that actually rotate
@@ -117,7 +222,6 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
 
     const parts: Part[] = []
     const byName: Record<string, Part> = {}
-    let disposed = false
 
     const loader = new GLTFLoader()
     loader.setMeshoptDecoder(MeshoptDecoder)
@@ -179,6 +283,8 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
       wide = width / height > 1.05
       setIsWide(wide)
       renderer.setSize(width, height, false)
+      composer.setPixelRatio(renderer.getPixelRatio())
+      composer.setSize(width, height)
       camera.aspect = width / height
       if (wide) {
         axis.set(0.95, 0.31, 0).normalize()
@@ -188,6 +294,7 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
         camDir.set(0.45, 0.62, 1).normalize()
       }
       root.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis)
+      useStudio(wide ? "wide" : "tall")
       // leave room for the caption, left on desktop and bottom on phones
       if (wide) camera.setViewOffset(width, height, -width * 0.16, 0, width, height)
       else camera.setViewOffset(width, height, 0, height * 0.15, width, height)
@@ -216,6 +323,8 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
     const picked: Record<string, string> = {}
     const v = new THREE.Vector3()
     const look = new THREE.Vector3()
+    const rimA = new THREE.Vector3()
+    const rimB = new THREE.Vector3()
     let dist = 520
     let rotorAngle = 0
     let idle = 0
@@ -234,7 +343,8 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
       const snap = elapsed > 0.25 // tab was hidden or throttled, don't ease from stale state
       last = now
       p = snap ? target : p + (target - p) * Math.min(1, dt * 7)
-      const x = p * (N - 1)
+      // the last stretch of scroll holds on the final stage, so the motor is seen running before the page moves on
+      const x = Math.min(N - 1, p * N)
 
       // one eased 0..1 per explode step, all folded back in the last stage
       const back = ease(clamp01((x - (N - 2)) / 0.75))
@@ -283,14 +393,28 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
         else if (n === "enc_pcb") z = -116 * e5
         else if (n === "enc_cover") z = -126 * e5
         part.mesh.position.set(part.radial.x * r, part.radial.y * r, z)
+        // The studio reflection is not blocked by other parts, so anything sitting inside the can
+        // would glow as if it were out in the open. Dim it until the part in front has moved away.
+        const mat = part.mesh.material as THREE.MeshStandardMaterial
+        const base = (mat.userData.env as number | undefined) ?? 1
+        if (n.startsWith("lam_")) {
+          // fanned out, each plate would catch a glancing reflection that its neighbours really block
+          const lam = mat as THREE.MeshPhysicalMaterial
+          lam.envMapIntensity = base * (0.3 + 0.7 * e1) * (1 - 0.8 * f4)
+          lam.specularIntensity = 1 - 0.85 * f4
+          lam.clearcoat = 0.12 * (1 - f4)
+        } else if (n.startsWith("coil_") || n === "p47" || n.startsWith("screwclamp")) mat.envMapIntensity = base * (0.3 + 0.7 * e1)
+        else if (n.startsWith("mag_")) mat.envMapIntensity = base * (0.35 + 0.65 * open)
+        else if (n.startsWith("bearing") || n === "p64" || n === "p66" || n === "p68" || n === "p67") mat.envMapIntensity = base * (0.3 + 0.7 * e5)
         if (n.startsWith("mag_")) {
           // bare nickel when assembled, north and south once they are out
           const m = part.mesh.material as THREE.MeshStandardMaterial
           const north = n.endsWith("N")
           const tint = open
-          m.color.setRGB(0.77, 0.78, 0.8).lerp(north ? NORTH : SOUTH, tint)
-          m.metalness = 1 - 0.75 * tint
-          m.roughness = 0.22 + 0.25 * tint
+          m.color.setRGB(0.56, 0.57, 0.6).lerp(north ? NORTH : SOUTH, tint)
+          m.metalness = 1 - 0.9 * tint
+          m.userData.env = 1 - 0.45 * tint // painted faces pick up less of the studio than bare nickel
+          m.roughness = 0.2 + 0.22 * tint
         }
       }
 
@@ -319,7 +443,8 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
       camera.lookAt(look)
 
       scene.updateMatrixWorld()
-      renderer.render(scene, camera)
+      ao.enabled = wide
+      composer.render()
 
       // callouts follow whichever matching part currently faces the camera best
       for (let si = 0; si < N; si++) {
@@ -360,7 +485,17 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
           picked[c.id] = best.name
           v.copy(best.center)
           if (c.at === "top") v.z = best.mesh.geometry.boundingBox!.max.z
-          v.applyMatrix4(best.mesh.matrixWorld).project(camera)
+          v.applyMatrix4(best.mesh.matrixWorld)
+          if (c.at === "rim" && best.radial.lengthSq() < 0.25) {
+            // a part centred on the axis: put the dot on its outer surface, on the side the label goes
+            const bb = best.mesh.geometry.boundingBox!
+            const e = camera.matrixWorld.elements
+            const side = c.side === "up" ? rimA.set(e[4], e[5], e[6]) : rimA.set(e[0], e[1], e[2]).multiplyScalar(c.side === "left" ? -1 : 1)
+            side.addScaledVector(axis, -side.dot(axis)).normalize()
+            rimB.copy(camDir).addScaledVector(axis, -camDir.dot(axis)).normalize()
+            v.addScaledVector(side.addScaledVector(rimB, 0.8).normalize(), ((bb.max.x - bb.min.x) / 2) * 0.985)
+          }
+          v.project(camera)
           const sx = (v.x * 0.5 + 0.5) * width
           const sy = (-v.y * 0.5 + 0.5) * height
           el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`
@@ -387,13 +522,15 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
         part.mesh.geometry.dispose()
         ;(part.mesh.material as THREE.Material).dispose()
       })
+      Object.values(studios).forEach((t) => t?.dispose())
+      composer.dispose()
       pmrem.dispose()
       renderer.dispose()
     }
   }, [modelUrl, stages])
 
   return (
-    <div ref={sectionRef} style={{ height: `${stages.length * 95}vh` }} className="relative">
+    <div ref={sectionRef} style={{ height: `${(stages.length + 1) * 95}vh` }} className="relative">
       <div ref={stickyRef} className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden bg-black">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
 

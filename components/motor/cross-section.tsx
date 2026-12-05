@@ -103,7 +103,8 @@ export default function HowItWorks() {
     v.currentTime = Math.min(v.duration - 0.02, t)
   }
 
-  const phaseCurrent = (p: string) => Math.sin(rad(POLE_PAIRS * angle + PHASE_SHIFT[p] + offset))
+  // rounded so the server render and the browser agree to the last digit
+  const phaseCurrent = (p: string) => Math.round(Math.sin(rad(POLE_PAIRS * angle + PHASE_SHIFT[p] + offset)) * 1000) / 1000
   const shown = ((angle % 360) + 360) % 360
 
   return (
@@ -125,7 +126,7 @@ export default function HowItWorks() {
               {Array.from({ length: 12 }, (_, k) => {
                 const phase = WINDING[k].toUpperCase()
                 return (
-                  <g key={k} transform={`rotate(${-30 * k})`} opacity={0.22 + 0.78 * Math.abs(phaseCurrent(phase))}>
+                  <g key={k} transform={`rotate(${-30 * k})`} opacity={(0.22 + 0.78 * Math.abs(phaseCurrent(phase))).toFixed(3)}>
                     <path d={geo.coilSideG} fill={PHASE_COLOR[phase]} />
                     <path d={geo.coilSideG} fill={PHASE_COLOR[phase]} transform="scale(1,-1)" />
                   </g>
@@ -225,7 +226,7 @@ export default function HowItWorks() {
                   <span className="absolute left-1/2 top-[-3px] h-3 w-px bg-foreground/30" />
                   <span
                     className="absolute top-0 h-1.5 rounded-full"
-                    style={{ background: PHASE_COLOR[p], left: i >= 0 ? "50%" : `${50 + i * 50}%`, width: `${Math.abs(i) * 50}%` }}
+                    style={{ background: PHASE_COLOR[p], left: i >= 0 ? "50%" : `${(50 + i * 50).toFixed(2)}%`, width: `${(Math.abs(i) * 50).toFixed(2)}%` }}
                   />
                 </div>
               </div>
