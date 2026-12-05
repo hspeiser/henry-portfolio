@@ -7,7 +7,21 @@ import { MOTOR_ASSETS, MOTOR_SLUG } from "@/lib/motor"
 import { trackEvent } from "@/lib/analytics"
 
 // Plays muted while it is on screen and pauses when it scrolls away.
-export default function AutoVideo({ file, className, label }: { file: string; className?: string; label: string }) {
+export default function AutoVideo({
+  file,
+  className,
+  label,
+  base = MOTOR_ASSETS,
+  slug = MOTOR_SLUG,
+  sound = true,
+}: {
+  file: string
+  className?: string
+  label: string
+  base?: string
+  slug?: string
+  sound?: boolean
+}) {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
@@ -33,8 +47,8 @@ export default function AutoVideo({ file, className, label }: { file: string; cl
     <div className="relative overflow-hidden rounded-2xl bg-black">
       <video
         ref={ref}
-        src={`${MOTOR_ASSETS}/video/${file}.mp4`}
-        poster={`${MOTOR_ASSETS}/video/${file}.jpg`}
+        src={`${base}/video/${file}.mp4`}
+        poster={`${base}/video/${file}.jpg`}
         muted={muted}
         loop
         playsInline
@@ -43,7 +57,7 @@ export default function AutoVideo({ file, className, label }: { file: string; cl
         className={cn("w-full object-cover", className)}
         onPlay={() => {
           setPlaying(true)
-          trackEvent.videoPlay(MOTOR_SLUG, `${file}.mp4`)
+          trackEvent.videoPlay(slug, `${file}.mp4`)
         }}
         onPause={() => setPlaying(false)}
       />
@@ -51,9 +65,11 @@ export default function AutoVideo({ file, className, label }: { file: string; cl
         <button type="button" onClick={() => (playing ? ref.current?.pause() : ref.current?.play())} aria-label={playing ? "Pause" : "Play"} className={button}>
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </button>
-        <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"} className={button}>
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-        </button>
+        {sound && (
+          <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"} className={button}>
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
+        )}
       </div>
     </div>
   )

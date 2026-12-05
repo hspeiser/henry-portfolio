@@ -507,7 +507,8 @@ export default function ExplodedMotor({ stages, modelUrl }: { stages: ExplodeSta
             el.style.setProperty("--dx", `${(cx - sx).toFixed(1)}px`)
             stacked.push({ el, sy, cx, half })
           }
-          const settle = clamp01((x - (si - 0.4)) / 0.5) * clamp01((si + 0.6 - x) / 0.25)
+          // fully shown for most of the stage, with short fades at either end
+          const settle = clamp01((x - (si - 0.4)) / 0.15) * clamp01((si + 0.6 - x) / 0.1)
           el.style.opacity = String(ease(settle))
         }
       }

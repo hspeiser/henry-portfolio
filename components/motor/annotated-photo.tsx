@@ -12,7 +12,19 @@ import { trackEvent } from "@/lib/analytics"
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
 
-export default function AnnotatedPhoto({ photo, className, priority }: { photo: MotorPhoto; className?: string; priority?: boolean }) {
+export default function AnnotatedPhoto({
+  photo,
+  className,
+  priority,
+  base = MOTOR_ASSETS,
+  slug = MOTOR_SLUG,
+}: {
+  photo: MotorPhoto
+  className?: string
+  priority?: boolean
+  base?: string
+  slug?: string
+}) {
   const [hide, setHide] = useState(false)
   const [boxes, setBoxes] = useState<Box[]>([])
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -56,13 +68,13 @@ export default function AnnotatedPhoto({ photo, className, priority }: { photo: 
         onPointerEnter={() => {
           if (seen.current) return
           seen.current = true
-          trackEvent.imageView(MOTOR_SLUG, 0, `${photo.file}.jpg`)
+          trackEvent.imageView(slug, 0, `${photo.file}.jpg`)
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`${MOTOR_ASSETS}/photos/${photo.file}.jpg`}
-          srcSet={`${MOTOR_ASSETS}/photos/${photo.file}-sm.jpg 1000w, ${MOTOR_ASSETS}/photos/${photo.file}.jpg 2000w`}
+          src={`${base}/photos/${photo.file}.jpg`}
+          srcSet={`${base}/photos/${photo.file}-sm.jpg 1000w, ${base}/photos/${photo.file}.jpg 2000w`}
           sizes="(max-width: 768px) 100vw, 600px"
           alt={photo.alt}
           width={photo.w}
