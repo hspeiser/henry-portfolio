@@ -60,6 +60,7 @@ export function LineChart({
   yFormat = (v: number) => String(v),
   bands,
   marks,
+  legend = false,
 }: {
   series: Series[]
   xLabel: string
@@ -71,11 +72,13 @@ export function LineChart({
   yFormat?: (v: number) => string
   bands?: { y0: number; y1: number; color: string; label?: string }[]
   marks?: { x: number; label: string }[]
+  legend?: boolean // put the series names in a row under the chart, for lines that all end in the same spot
 }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const narrow = width < 520
+  const keyBelow = narrow || legend
   const h = narrow ? Math.min(height, 250) : height
-  const m = { l: narrow ? 40 : 50, r: narrow ? 14 : 90, t: 30, b: 38 }
+  const m = { l: narrow ? 40 : 50, r: narrow ? 14 : legend && !bands?.some((b) => b.label) ? 20 : 90, t: 30, b: 38 }
   const all = series.flatMap((s) => s.points)
   const xs = all.map((p) => p[0])
   const ys = all.map((p) => p[1])
@@ -150,7 +153,7 @@ export function LineChart({
                   s.points.map((p, i) => (
                     <circle key={i} cx={sx(p[0])} cy={sy(p[1])} r={3.2} fill={s.color} stroke="#0c0c0b" strokeWidth={1.5} />
                   ))}
-                {!narrow && s.labelAt !== "none" && end && (
+                {!keyBelow && s.labelAt !== "none" && end && (
                   <text x={sx(end[0]) + 8} y={sy(end[1]) + 3.5} fontSize={10.5} fill={s.color}>
                     {s.name}
                   </text>
@@ -160,7 +163,7 @@ export function LineChart({
           })}
         </svg>
       )}
-      {narrow && (
+      {keyBelow && (
         <div className={cn(mono.className, "mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[10px] uppercase tracking-[0.06em]")}>
           {series
             .filter((s) => s.labelAt !== "none")

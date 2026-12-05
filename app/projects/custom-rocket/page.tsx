@@ -215,6 +215,7 @@ export default function RocketPage() {
                 yLabel="newtons"
                 xDomain={[0, 2.5]}
                 yDomain={[0, 18]}
+                legend
                 series={[
                   { name: "openMotor", color: INK.sim, points: data.sim.V1_D11 as Pts, dashed: true },
                   { name: "Measured", color: INK.measured, points: clip(burns.test7_v1.points as Pts, 0, 2.5), width: 1.75 },
@@ -305,9 +306,8 @@ export default function RocketPage() {
             <Photo photo={photos.apcpPpe} />
             <Clip file="vacuum" label="Propellant bubbling in the vacuum chamber" className="aspect-[3/4]" caption="Pulling the air out in the vacuum chamber." />
           </div>
-          <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-[7fr_5fr] md:gap-8">
-            <Photo photo={photos.linersCuring} />
-            <Photo photo={photos.coring} />
+          <div className="mt-6 md:mt-8">
+            <Photo photo={photos.coring} className="mx-auto max-w-xl" />
           </div>
         </Section>
 
@@ -385,6 +385,7 @@ export default function RocketPage() {
                 yLabel="newtons"
                 xDomain={[0, 3]}
                 yDomain={[0, 140]}
+                legend
                 series={[
                   { name: "openMotor", color: INK.sim, points: data.sim.A1 as Pts, dashed: true },
                   { name: "Steel", color: INK.measured, points: clip(burns.apcp_steel.points as Pts, 0, 3), width: 1.75 },

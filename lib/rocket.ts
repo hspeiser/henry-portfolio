@@ -169,19 +169,12 @@ export const photos: Record<string, MotorPhoto> = {
     alt: "Het in a respirator, goggles and gloves mixing propellant at the bench",
     caption: "Het mixing APCP. The resin fumes are nasty, so respirator, goggles and gloves every time.",
   },
-  linersCuring: {
-    file: "liners-curing",
-    w: 2000,
-    h: 1500,
-    alt: "Two red phenolic tubes packed with propellant curing with metal rods through them",
-    caption: "Two grains curing in their red liners, with the coring rods still in.",
-  },
   coring: {
     file: "coring",
     w: 1724,
     h: 2000,
     alt: "A red propellant tube clamped in a drill press with a rod through the center",
-    caption: "Lining the rod up with the drill press so the core comes out straight.",
+    caption: "Once the grain cures, we line the coring rod up in the drill press to pull it out.",
   },
   nozzlePair: {
     file: "nozzle-pair",
@@ -207,7 +200,7 @@ export const photos: Record<string, MotorPhoto> = {
     h: 1584,
     alt: "The right size aluminum nozzle with a hole melted through the throat",
     caption: "The right size nozzle worked, for about half a second. Then it melted a hole straight through.",
-    notes: [{ x: 0.42, y: 0.44, lx: 0.94, ly: 0.12, label: "Melted throat" }],
+    notes: [{ x: 0.61, y: 0.49, lx: 0.94, ly: 0.12, label: "Melted throat" }],
   },
   steelNozzle: {
     file: "steel-nozzle",
