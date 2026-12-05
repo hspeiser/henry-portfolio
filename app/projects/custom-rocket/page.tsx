@@ -327,6 +327,17 @@ export default function RocketPage() {
             <Photo photo={photos.oversizedNozzle} />
             <Photo photo={photos.nozzlePair} />
           </div>
+          <div className="mt-6 md:mt-8">
+            <ThrustVideo
+              file="oversized-fire"
+              measured={burns.apcp_oversized.points as Pts}
+              sim={data.sim.A1 as Pts}
+              ignition={2.431}
+              duration={12}
+              burnEnd={7.52}
+              caption="The oversized nozzle on the thrust stand. The number is the load cell during this same burn. For the first four seconds the thrust keeps cutting in and out, and it never gets anywhere near the simulation."
+            />
+          </div>
 
           <Prose className="mt-12">
             <p>
