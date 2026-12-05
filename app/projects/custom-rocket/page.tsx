@@ -306,8 +306,9 @@ export default function RocketPage() {
             <Photo photo={photos.apcpPpe} />
             <Clip file="vacuum" label="Propellant bubbling in the vacuum chamber" className="aspect-[3/4]" caption="Pulling the air out in the vacuum chamber." />
           </div>
-          <div className="mt-6 md:mt-8">
-            <Photo photo={photos.coring} className="mx-auto max-w-xl" />
+          <div className="mt-6 grid items-start gap-6 md:mt-8 md:grid-cols-[7fr_5fr] md:gap-8">
+            <Clip file="timelapse" label="Time lapse of the two of us mixing a batch of propellant at the bench" className="aspect-video" caption="A time lapse of us mixing a batch." />
+            <Photo photo={photos.coring} />
           </div>
         </Section>
 
