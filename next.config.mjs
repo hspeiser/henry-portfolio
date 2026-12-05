@@ -12,6 +12,11 @@ const nextConfig = {
       destination: "/projects/frc-971",
       permanent: true,
     },
+    {
+      source: "/projects/rocket_car",
+      destination: "/projects/custom-rocket",
+      permanent: true,
+    },
   ],
   webpack: (config) => {
     // Fix pdfjs-dist ESM compatibility with webpack

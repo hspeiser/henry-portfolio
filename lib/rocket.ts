@@ -176,15 +176,22 @@ export const photos: Record<string, MotorPhoto> = {
     alt: "A red propellant tube clamped in a drill press with a rod through the center",
     caption: "Once the grain cures, we line the coring rod up in the drill press to pull it out.",
   },
+  oversizedNozzle: {
+    file: "oversized-nozzle",
+    w: 1200,
+    h: 1500,
+    alt: "The oversized aluminum nozzle held in a hand",
+    caption: "The first aluminum nozzle, drawn twice the size it should have been.",
+  },
   nozzlePair: {
     file: "nozzle-pair",
     w: 2000,
     h: 1357,
-    alt: "Two machined aluminum nozzles, one much bigger than the other",
-    caption: "Two aluminum nozzles. We accidentally doubled the first one in CAD.",
+    alt: "The right size aluminum nozzle shown twice, once from the inlet side and once from the exit side",
+    caption: "The right size nozzle from both ends.",
     notes: [
-      { x: 0.27, y: 0.38, lx: 0.06, ly: 0.9, label: "Drawn twice too big" },
-      { x: 0.66, y: 0.42, lx: 0.94, ly: 0.9, label: "The right size" },
+      { x: 0.27, y: 0.38, lx: 0.06, ly: 0.9, label: "Inlet, faces the grain" },
+      { x: 0.57, y: 0.33, lx: 0.94, ly: 0.9, label: "Exit" },
     ],
   },
   oversizedFace: {
@@ -274,6 +281,13 @@ export const photos: Record<string, MotorPhoto> = {
     h: 1500,
     alt: "A toy RC car with a rocket motor strapped to its roof",
     caption: "An RC car with the motor taken out and a rocket motor strapped on top.",
+  },
+  rocketCarScale: {
+    file: "rocket-car-scale",
+    w: 1080,
+    h: 1440,
+    alt: "The rocket car with its motor loaded sitting on a kitchen scale",
+    caption: "Weighing it before the run.",
   },
 }
 

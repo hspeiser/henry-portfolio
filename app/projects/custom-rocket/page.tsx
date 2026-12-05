@@ -324,8 +324,9 @@ export default function RocketPage() {
               we checked the CAD.
             </p>
           </Prose>
-          <div className="mt-10">
-            <Photo photo={photos.nozzlePair} className="mx-auto max-w-4xl" />
+          <div className="mt-10 grid items-start gap-6 md:grid-cols-[6fr_11fr] md:gap-8">
+            <Photo photo={photos.oversizedNozzle} />
+            <Photo photo={photos.nozzlePair} />
           </div>
 
           <Prose className="mt-12">
@@ -479,17 +480,18 @@ export default function RocketPage() {
         </Section>
 
         <Section n="09" title="A side quest">
-          <div className="grid items-center gap-6 md:grid-cols-[4fr_8fr] md:gap-10">
-            <Clip file="rocket-car" label="The rocket powered RC car taking off in slow motion" className="aspect-[9/16]" caption="Slowed down 8 times." />
-            <div className="space-y-6">
-              <Prose>
-                <p>
-                  Just for fun we took the motor out of an RC car and strapped a rocket motor to the roof. We forgot to glue the steering
-                  straight, so it turned, jumped into the air and started doing really crazy circles.
-                </p>
-              </Prose>
-              <Photo photo={photos.rocketCar} />
-            </div>
+          <Prose>
+            <p>
+              Just for fun we took the motor out of an RC car and strapped a rocket motor to the roof. We forgot to glue the steering
+              straight, so it turned, jumped into the air and started doing really crazy circles.
+            </p>
+          </Prose>
+          <div className="mt-10">
+            <Clip file="rocket-car" label="The rocket powered RC car lighting off and spinning in circles in a parking lot" className="aspect-video" sound />
+          </div>
+          <div className="mt-6 grid items-start gap-6 md:mt-8 md:grid-cols-[16fr_9fr] md:gap-8">
+            <Photo photo={photos.rocketCar} />
+            <Photo photo={photos.rocketCarScale} />
           </div>
         </Section>
 
