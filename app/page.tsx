@@ -98,11 +98,11 @@ function About() {
       <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 md:gap-14 items-start">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-muted max-w-sm w-full">
           <Image
-            src="/profile-photo.png"
-            alt="Henry Speiser"
+            src="/about-llama.jpg"
+            alt="Henry Speiser taking a selfie with a llama"
             fill
             sizes="(max-width: 768px) 100vw, 40vw"
-            className="object-cover scale-[1.08]"
+            className="object-cover"
           />
         </div>
         <div>
