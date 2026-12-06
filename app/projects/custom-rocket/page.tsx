@@ -483,8 +483,8 @@ export default function RocketPage() {
               </p>
               <p>
                 <strong>Then we found out it hadn&apos;t recorded anything.</strong> We left the logger on for so long before launch that it
-                filled its storage, so by the time it actually flew there was no room left. Going off the video, we&apos;re pretty sure it broke
-                Mach 1, which was the big goal.
+                filled its storage, so by the time it actually flew there was no room left. So we went frame by frame through videos of the
+                launch from a few different angles. That put it at about Mach 1.2, so it did break Mach 1, which was the big goal.
               </p>
             </Prose>
           </div>
@@ -519,7 +519,8 @@ export default function RocketPage() {
           </dl>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/60">
             Impulse and thrust are from the load cell on the steel nozzle burn. The simulated numbers are from openMotor with the same
-            grain and nozzle.
+            grain and nozzle. Top speed is an estimate from frame by frame analysis of the launch videos, since the flight computer didn&apos;t
+            record the flight.
           </p>
         </Section>
 

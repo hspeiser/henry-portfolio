@@ -289,6 +289,7 @@ export const specs = [
   { label: "Total impulse", value: "150 N·s measured, 151 simulated" },
   { label: "Peak thrust", value: "128 N measured, 133 simulated" },
   { label: "Burn time", value: "1.7 s" },
+  { label: "Top speed", value: "about Mach 1.2, from video" },
   { label: "Propellant", value: "APCP, 70 AP · 10 Al · 17.4 HTPB · 2.6 MDI" },
   { label: "Grain", value: "BATES, 1.0 in OD, 0.3 in core, 3.9 in long" },
   { label: "Propellant mass", value: "76 g cast, 73 g burned on the scale" },

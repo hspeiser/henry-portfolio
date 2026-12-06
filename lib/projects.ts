@@ -46,7 +46,7 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/hspeiser/rocket-development",
     demoUrl: "https://www.youtube.com/watch?v=p_gHWFGRnWY&ab_channel=HenrySpeiser",
     images: [
-      { url: `${baseUrl}/rocket_photos/launch_good.png`, description: "Liftoff! Achieved Mach 1 during ascent." },
+      { url: `${baseUrl}/rocket_photos/launch_good.png`, description: "Liftoff. About Mach 1.2 on the way up, from frame analysis of the launch videos." },
       {
         url: `${baseUrl}/rocket_photos/overview_rocket.JPG`,
         description: "The evolution of our rocket motors and nozzles.",
