@@ -493,8 +493,10 @@ export default function RocketPage() {
         <Section n="09" title="A side quest">
           <Prose>
             <p>
-              Just for fun we took the motor out of an RC car and strapped a rocket motor to the roof. We forgot to glue the steering
-              straight, so it turned, jumped into the air and started doing really crazy circles.
+              I was at Target and saw an RC muscle car that looked like Dom Toretto&apos;s car from Fast &amp; Furious. We wanted to make
+              it like his car, but with a rocket engine on it. So we took the motor out, 3D printed a mount angled so the thrust would push it
+              straight, and strapped a rocket motor to the roof. We forgot to glue the steering straight, so it turned, jumped into the air
+              and started doing really crazy circles.
             </p>
           </Prose>
           <div className="mt-10">
