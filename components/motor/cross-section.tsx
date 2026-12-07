@@ -217,33 +217,74 @@ export default function HowItWorks() {
           />
           <span className={cn(mono.className, "w-12 shrink-0 text-right text-[11px] tabular-nums text-foreground/60")}>{shown.toFixed(0)}°</span>
         </div>
-        <div className="space-y-2">
-          {["A", "B", "C"].map((p) => {
-            const i = phaseCurrent(p)
-            return (
-              <div key={p} className="flex items-center gap-3">
-                <span className={cn(mono.className, "w-16 text-[11px] uppercase tracking-[0.08em]")} style={{ color: PHASE_COLOR[p] }}>
-                  Phase {p}
-                </span>
-                <div className="relative h-1.5 flex-1 rounded-full bg-foreground/10">
-                  <span className="absolute left-1/2 top-[-3px] h-3 w-px bg-foreground/30" />
-                  <span
-                    className="absolute top-0 h-1.5 rounded-full"
-                    style={{ background: PHASE_COLOR[p], left: i >= 0 ? "50%" : `${(50 + i * 50).toFixed(2)}%`, width: `${(Math.abs(i) * 50).toFixed(2)}%` }}
-                  />
-                </div>
-              </div>
-            )
-          })}
-        </div>
+        <PhasePlot electrical={POLE_PAIRS * angle + offset} />
       </div>
 
       <figcaption className="mt-5 max-w-3xl text-sm leading-relaxed text-foreground/70">
         Both pictures show the same rotor position. On the left are the parts. On the right is the magnetic field from the simulation, at 6.5
         amps and about 1.07 N·m. White lines are flux lines, and orange means the steel is close to saturating. The coils get brighter as
-        their phase carries more current. The white dot marks the same spot on the rotor in both. Drag the slider to turn the rotor by hand.
+        their phase carries more current, and the plot shows the current in each phase at this position. The white dot marks the same spot on the rotor in both. Drag the slider to turn the rotor by hand.
       </figcaption>
     </figure>
+  )
+}
+
+// The three phase currents over one electrical cycle, with a cursor at the rotor's position.
+function PhasePlot({ electrical }: { electrical: number }) {
+  const W = 300
+  const H = 96
+  const pad = { l: 22, r: 12, t: 8, b: 16 }
+  const pw = W - pad.l - pad.r
+  const ph = H - pad.t - pad.b
+  const x = (deg: number) => pad.l + (deg / 360) * pw
+  const y = (v: number) => pad.t + ph / 2 - (v * ph) / 2
+  const e = ((electrical % 360) + 360) % 360
+  const paths = useMemo(
+    () =>
+      Object.fromEntries(
+        ["A", "B", "C"].map((p) => {
+          let d = ""
+          for (let deg = 0; deg <= 360; deg += 4) d += `${deg ? "L" : "M"}${x(deg).toFixed(1)} ${y(Math.sin(rad(deg + PHASE_SHIFT[p]))).toFixed(1)}`
+          return [p, d]
+        })
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+  return (
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Current in phases A, B and C over one electrical cycle">
+        <line x1={pad.l} x2={W - pad.r} y1={y(0)} y2={y(0)} stroke="currentColor" strokeOpacity={0.25} strokeWidth={0.5} />
+        {[1, -1].map((v) => (
+          <line key={v} x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="currentColor" strokeOpacity={0.1} strokeWidth={0.5} strokeDasharray="2 2" />
+        ))}
+        <text x={pad.l - 4} y={y(1) + 2.5} textAnchor="end" fontSize={7} fill="currentColor" fillOpacity={0.5} className={mono.className}>+I</text>
+        <text x={pad.l - 4} y={y(0) + 2.5} textAnchor="end" fontSize={7} fill="currentColor" fillOpacity={0.5} className={mono.className}>0</text>
+        <text x={pad.l - 4} y={y(-1) + 2.5} textAnchor="end" fontSize={7} fill="currentColor" fillOpacity={0.5} className={mono.className}>−I</text>
+        {[0, 120, 240, 360].map((d) => (
+          <text key={d} x={x(d)} y={H - 4} textAnchor="middle" fontSize={7} fill="currentColor" fillOpacity={0.5} className={mono.className}>
+            {d}°
+          </text>
+        ))}
+        {["A", "B", "C"].map((p) => (
+          <path key={p} d={paths[p]} fill="none" stroke={PHASE_COLOR[p]} strokeWidth={1.4} strokeOpacity={0.9} />
+        ))}
+        <line x1={x(e)} x2={x(e)} y1={pad.t - 2} y2={pad.t + ph + 2} stroke="currentColor" strokeOpacity={0.6} strokeWidth={0.75} />
+        {["A", "B", "C"].map((p) => (
+          <circle key={p} cx={x(e)} cy={y(Math.sin(rad(e + PHASE_SHIFT[p])))} r={2.6} fill={PHASE_COLOR[p]} stroke="var(--card)" strokeWidth={0.8} />
+        ))}
+      </svg>
+      <div className="mt-1 flex items-center justify-between gap-3">
+        <div className="flex gap-3">
+          {["A", "B", "C"].map((p) => (
+            <span key={p} className={cn(mono.className, "text-[10px] uppercase tracking-[0.08em]")} style={{ color: PHASE_COLOR[p] }}>
+              Phase {p}
+            </span>
+          ))}
+        </div>
+        <span className={cn(mono.className, "text-[10px] uppercase tracking-[0.08em] text-foreground/50")}>Electrical angle</span>
+      </div>
+    </div>
   )
 }
 
