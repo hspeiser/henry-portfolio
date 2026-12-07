@@ -121,7 +121,11 @@ export default function CourseReplay() {
     controls.maxDistance = 360
     controls.enablePan = !coarse
     // on phones a single finger has to keep scrolling the page, so orbit needs two
-    if (coarse) controls.touches = { ONE: -1 as unknown as THREE.TOUCH, TWO: THREE.TOUCH.DOLLY_ROTATE }
+    if (coarse) {
+      controls.touches = { ONE: -1 as unknown as THREE.TOUCH, TWO: THREE.TOUCH.DOLLY_ROTATE }
+      // OrbitControls sets touch-action: none, which stops the page from scrolling over the canvas
+      canvas.style.touchAction = "pan-y"
+    }
     controls.addEventListener("start", () => setFollow(false))
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.9))
