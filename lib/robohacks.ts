@@ -57,6 +57,7 @@ export const photos: Record<string, MotorPhoto> = {
       { x: 0.52, y: 0.26, lx: 0.96, ly: 0.12, label: "LiDAR" },
       { x: 0.35, y: 0.36, lx: 0.04, ly: 0.36, label: "6-DOF arm" },
       { x: 0.475, y: 0.47, lx: 0.04, ly: 0.58, label: "Gripper" },
+      { x: 0.49, y: 0.42, lx: 0.96, ly: 0.28, label: "Camera in the gripper" },
       { x: 0.56, y: 0.52, lx: 0.96, ly: 0.44, label: "Drive base" },
       { x: 0.355, y: 0.72, lx: 0.04, ly: 0.86, label: "Tag cube" },
     ],
