@@ -133,7 +133,7 @@ export const projects: Project[] = [
       "Real-Time Inference",
       "Drones",
     ],
-    imageUrl: "/aigp/cover.jpg",
+    imageUrl: `${baseUrl}/ai-grand-prix/gatenet_human_side_by_side.png`,
     slug: "ai-grand-prix",
     featured: true,
     githubUrl: "https://github.com/hspeiser/redemption",
