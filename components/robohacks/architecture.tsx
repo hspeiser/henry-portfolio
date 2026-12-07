@@ -20,17 +20,15 @@ function Box({ title, port, lines, accent }: { title: string; port?: string; lin
   )
 }
 
-function Wire({ label }: { label: string }) {
+function Down({ label, className }: { label: string; className?: string }) {
   return (
-    <>
-      <div className={cn(mono.className, "py-1.5 text-center text-[10px] uppercase tracking-[0.06em] text-signal md:hidden")}>↓ {label}</div>
-      <div className="hidden pr-3 md:block">
-        <div className={cn(mono.className, "mb-1 text-center text-[10px] uppercase tracking-[0.06em] text-signal")}>{label}</div>
-        <div className="relative h-px bg-signal/70">
-          <span className="absolute -right-px -top-[4px] h-0 w-0 border-y-[4.5px] border-l-[7px] border-y-transparent border-l-signal" />
-        </div>
+    <div className={cn("flex flex-col items-center", className)}>
+      <div className="h-3 w-px bg-signal/70" />
+      <div className={cn(mono.className, "py-1 text-[10px] uppercase tracking-[0.06em] text-signal")}>{label}</div>
+      <div className="relative h-3 w-px bg-signal/70">
+        <span className="absolute -bottom-px left-1/2 h-0 w-0 -translate-x-1/2 border-x-[4.5px] border-t-[7px] border-x-transparent border-t-signal" />
       </div>
-    </>
+    </div>
   )
 }
 
@@ -69,20 +67,46 @@ export default function Architecture() {
       <p className="mb-5 mt-1.5 max-w-xl text-lg font-medium leading-snug tracking-[-0.01em] md:text-xl">
         The program runs in the browser and sends the robot one command at a time.
       </p>
-      <div className="grid items-center gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-6">
-        <div className="space-y-2">
-          <Box title="Browser" lines={["Blockly workspace", "Live Python preview of the blocks"]} />
-          <div className={cn(mono.className, "text-center text-[10px] text-foreground/45")}>↓ block tree</div>
-          <Box title="Block executor" lines={["Walks the tree in TypeScript", "Evaluates loops, ifs and variables", "Calls one robot method per block", "Logs every step to the console"]} />
+      <div className="mx-auto grid max-w-3xl items-center md:grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)]">
+        <Box title="Browser" lines={["Blockly workspace", "Live Python preview of the blocks"]} />
+        <Down label="block tree" className="md:hidden" />
+        <div className="hidden px-2 md:block">
+          <div className={cn(mono.className, "mb-1 text-center text-[10px] uppercase tracking-[0.06em] text-signal")}>block tree</div>
+          <div className="relative h-px bg-signal/70">
+            <span className="absolute -right-px -top-[4px] h-0 w-0 border-y-[4.5px] border-l-[7px] border-y-transparent border-l-signal" />
+          </div>
         </div>
-        <div className="space-y-3">
-          {services.map((s) => (
-            <div key={s.title} className="grid items-center md:grid-cols-[104px_minmax(0,1fr)]">
-              <Wire label={s.wire} />
+        <Box title="Block executor" lines={["Walks the tree in TypeScript", "Evaluates loops, ifs and variables", "Calls one robot method per block", "Logs every step to the console"]} />
+      </div>
+      {/* One stem down from the executor, then a bus that splits to each service. */}
+      <div className="hidden md:block">
+        <div className="mx-auto max-w-3xl md:grid md:grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)]">
+          <div />
+          <div />
+          <div className="flex justify-center">
+            <div className="h-5 w-px bg-signal/70" />
+          </div>
+        </div>
+      </div>
+      <Down label="calls each one" className="md:hidden" />
+      <div className="grid gap-2 md:grid-cols-4 md:gap-0">
+        {services.map((s, i) => (
+          <div key={s.title} className="flex flex-col md:px-1.5">
+            <div className="relative hidden h-px md:block">
+              <div
+                className={cn(
+                  "absolute top-0 h-px bg-signal/70",
+                  i === 0 ? "left-1/2 -right-1.5" : i === services.length - 1 ? "-left-1.5 right-1/2" : "-left-1.5 -right-1.5"
+                )}
+              />
+            </div>
+            <Down label={s.wire} className="hidden md:flex" />
+            <div className={cn(mono.className, "mb-1 text-[10px] uppercase tracking-[0.06em] text-signal md:hidden")}>{s.wire}</div>
+            <div className="flex-1 [&>div]:h-full">
               <Box title={s.title} port={s.port} lines={s.lines} accent={s.accent} />
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </figure>
   )
