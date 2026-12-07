@@ -274,7 +274,7 @@ export default function HourOfRoboticsPage() {
 
         <Section n="08" title="Demo">
           <div className="grid items-start gap-6 md:grid-cols-[7fr_5fr] md:gap-10">
-            <Clip file="stage" label="Our team on stage with the robot's camera feed on the projector" className="aspect-[4/3]" sound caption="Our live demo on stage, with the robot's camera on the projector." />
+            <Clip file="stage" label="Our team on stage next to the robot with our blocks on the projector" className="aspect-video" sound caption="Our live demo on stage, with our blocks up on the projector. Video from @DynamicWebPaige on X." />
             <Prose>
               <p>
                 We demoed on stage on Sunday with the robot running our blocks live, and took 2nd place.
