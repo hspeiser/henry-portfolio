@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import dynamic from "next/dynamic"
+import MotorAssembly from "@/components/motor/motor-assembly"
 import Link from "next/link"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { projects } from "@/lib/projects"
@@ -17,7 +17,6 @@ import BurstVideo from "@/components/motor/burst-video"
 import AutoVideo from "@/components/motor/auto-video"
 import { BarChart, INK, LineChart } from "@/components/motor/charts"
 
-const ExplodedMotor = dynamic(() => import("@/components/motor/exploded-motor"), { ssr: false })
 
 const LAMBDA_SIM = 0.015557 // Wb, FEMM
 const LAMBDA_REAL = 0.01383 // Wb, bench
@@ -132,9 +131,9 @@ export default function MotorPage() {
       </div>
 
       {/* Exploded view */}
-      <div id="assembly" className="scroll-mt-14 border-y border-foreground/15 bg-black">
+      <div id="assembly" className="scroll-mt-14 border-y border-foreground/15 bg-[#050505]">
         <div className="mx-auto max-w-[1400px]">
-          <ExplodedMotor stages={explodeStages} modelUrl={`${MOTOR_ASSETS}/motor-hq.glb`} />
+          <MotorAssembly stages={explodeStages} modelUrl={`${MOTOR_ASSETS}/assembly-v2.glb?finish=3`} />
         </div>
       </div>
 

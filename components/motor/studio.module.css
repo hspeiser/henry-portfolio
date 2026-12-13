@@ -1,0 +1,53 @@
+.studio {
+  position: relative;
+  color: var(--foreground);
+  background: #050505;
+}
+.studio [data-studio], .preview {
+  position: sticky;
+  top: 3.5rem;
+  height: calc(100svh - 3.5rem);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 66% 50%, #161819 0%, #050505 68%);
+}
+.preview img, .preview canvas {
+  position: absolute;
+  left: 66%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64%;
+  height: 94%;
+  object-fit: contain;
+}
+.caption {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36%;
+  max-width: 440px;
+  padding: 2rem;
+}
+@media (max-aspect-ratio: 21/20) {
+  .studio [data-studio], .preview {
+    background: radial-gradient(ellipse at 50% 32%, #161819, #050505 68%);
+  }
+  .preview img, .preview canvas { left: 50%; top: 34%; width: 100%; height: 60%; }
+  .caption {
+    inset: auto 1rem 1rem;
+    transform: none;
+    width: auto;
+    max-width: none;
+    background: rgb(12 12 11 / 80%);
+    padding: 1rem;
+    border-radius: 1rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .studio [data-studio] h3, .caption h3 { font-size: 1.28rem; margin-top: 0.25rem; }
+  .studio [data-studio] p, .caption p { font-size: 0.8125rem; line-height: 1.4; margin-top: 0.5rem; }
+  .caption { padding: 0.85rem; }
+}
+
+.preview canvas:not([data-drawn]), .preview canvas[data-drawn] + img { visibility: hidden; }

@@ -271,7 +271,7 @@ function PhasePlot({ electrical }: { electrical: number }) {
         ))}
         <line x1={x(e)} x2={x(e)} y1={pad.t - 2} y2={pad.t + ph + 2} stroke="currentColor" strokeOpacity={0.6} strokeWidth={0.75} />
         {["A", "B", "C"].map((p) => (
-          <circle key={p} cx={x(e)} cy={y(Math.sin(rad(e + PHASE_SHIFT[p])))} r={2.6} fill={PHASE_COLOR[p]} stroke="var(--card)" strokeWidth={0.8} />
+          <circle key={p} cx={x(e)} cy={y(Math.sin(rad(e + PHASE_SHIFT[p]))).toFixed(4)} r={2.6} fill={PHASE_COLOR[p]} stroke="var(--card)" strokeWidth={0.8} />
         ))}
       </svg>
       <div className="mt-1 flex items-center justify-between gap-3">
