@@ -54,7 +54,7 @@ export default function AutoVideo({
         muted={muted}
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         aria-label={label}
         className={cn("w-full object-cover", className)}
         onPlay={() => {

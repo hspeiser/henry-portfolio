@@ -68,6 +68,7 @@ export default function AssemblyViewer({
     if (failed || !section || !sticky || !canvas) return
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(22, 1, 10, 5000)
+    camera.layers.enable(1)
     let disposed = false
     let renderer: ReturnType<typeof createAssemblyRenderer>
     try {
@@ -276,9 +277,15 @@ export default function AssemblyViewer({
         }
       }
       const dt = Math.min(0.05, elapsed)
-      const snap = (studio && firstFrame) || elapsed > 0.25 // tab was hidden or throttled, don't ease from stale state
+      const snap = elapsed > 0.25 // tab was hidden or throttled, don't ease from stale state
       last = now
-      p = snap ? target : p + (target - p) * Math.min(1, dt * 7)
+      if (studio) {
+        const step = Math.min(0.14, dt * 6) / N
+        const delta = (target - p) * (1 - Math.exp(-7.5 * dt))
+        p += Math.max(-step, Math.min(step, delta))
+      } else {
+        p = snap ? target : p + (target - p) * Math.min(1, dt * 7)
+      }
       // the last stretch of scroll holds on the final stage, so the motor is seen running before the page moves on
       const x = Math.min(N - 1, p * N)
 
@@ -396,7 +403,7 @@ export default function AssemblyViewer({
           // phones: label sits above its dot, nudged sideways so it never leaves the screen
           el.dataset.w ??= String(el.querySelector("[data-text]")?.clientWidth ?? 80)
           const half = Number(el.dataset.w) / 2
-          const cx = Math.min(width - half - 8, Math.max(half + 8, sx))
+          const cx = Math.min(width - half - 8, Math.max(half + 8, c.alignMobileLeft ? sx - half : sx))
           el.style.setProperty("--dx", `${(cx - sx).toFixed(1)}px`)
           stacked.push({ el, sy, cx, half })
         }

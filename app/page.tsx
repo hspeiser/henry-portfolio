@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight, Download } from "lucide-react"
@@ -24,6 +24,17 @@ function ProjectCard({ project, index }: { project: (typeof projects)[number]; i
   const [videoReady, setVideoReady] = useState(false)
   const showVideo = hovered && videoReady
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !hovered) return
+    // Start after React attaches the source on first hover.
+    video.play().catch(() => {})
+    return () => {
+      video.pause()
+      video.currentTime = 0
+    }
+  }, [hovered])
+
   return (
     <Link
       href={`/projects/${project.slug}`}
@@ -31,15 +42,8 @@ function ProjectCard({ project, index }: { project: (typeof projects)[number]; i
       onMouseEnter={() => {
         if (!window.matchMedia("(hover: hover)").matches) return
         setHovered(true)
-        videoRef.current?.play().catch(() => {})
       }}
-      onMouseLeave={() => {
-        setHovered(false)
-        if (videoRef.current) {
-          videoRef.current.pause()
-          videoRef.current.currentTime = 0
-        }
-      }}
+      onMouseLeave={() => setHovered(false)}
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
         <Image
@@ -183,7 +187,11 @@ export default function Home() {
             </div>
           </div>
           <div className="hidden md:block relative w-40 h-48 lg:w-48 lg:h-56 overflow-hidden rounded-2xl bg-muted">
-            <Image src="/profile-photo.png" alt="Henry Speiser" fill sizes="200px" className="object-cover" priority />
+            <picture>
+              <source media="(min-width: 768px)" srcSet="/profile-photo.png" />
+              {/* Avoid downloading the desktop-only portrait on phones. */}
+              <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Henry Speiser" className="h-full w-full object-cover" />
+            </picture>
           </div>
         </section>
 

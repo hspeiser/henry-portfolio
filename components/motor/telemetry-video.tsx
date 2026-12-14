@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { mono } from "@/components/notebook"
 import { MOTOR_ASSETS, MOTOR_SLUG } from "@/lib/motor"
 import { trackEvent } from "@/lib/analytics"
-import { PosterCover, useVideoReady } from "@/components/video-poster"
+import { PosterCover, useVideoReady, watchVideoTime } from "@/components/video-poster"
 
 // The clip was shot during the back-EMF test. The readout is the controller's own
 // log from the same 39 seconds, lined up using the motor's pitch in the audio track.
@@ -16,6 +16,13 @@ type Row = [number, number, number, number | null, number]
 const rows = data.sweepTelemetry as Row[]
 const DURATION = 39.3
 const MAX_RPM = 1900
+
+const w = 1000
+const h = 120
+const path = rows
+  .filter((r) => r[0] >= 0)
+  .map((r, i) => `${i ? "L" : "M"}${((r[0] / DURATION) * w).toFixed(1)},${(h - (r[1] / MAX_RPM) * h).toFixed(1)}`)
+  .join("")
 
 function sample(t: number) {
   let i = 0
@@ -41,12 +48,9 @@ export default function TelemetryVideo() {
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
-    let raf = 0
-    const tick = () => {
+    const stopWatching = watchVideoTime(v, () => {
       setT(v.currentTime)
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
+    })
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) v.play().catch(() => {})
@@ -56,19 +60,12 @@ export default function TelemetryVideo() {
     )
     io.observe(v)
     return () => {
-      cancelAnimationFrame(raf)
+      stopWatching()
       io.disconnect()
     }
   }, [])
 
   const now = sample(t)
-  const w = 1000
-  const h = 120
-  const path = rows
-    .filter((r) => r[0] >= 0)
-    .map((r, i) => `${i ? "L" : "M"}${((r[0] / DURATION) * w).toFixed(1)},${(h - (r[1] / MAX_RPM) * h).toFixed(1)}`)
-    .join("")
-
   const seek = (e: React.PointerEvent<HTMLDivElement>) => {
     const v = videoRef.current
     if (!v) return
@@ -87,7 +84,7 @@ export default function TelemetryVideo() {
             muted={muted}
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             className="aspect-video w-full object-cover"
             onPlay={() => {
               setPlaying(true)

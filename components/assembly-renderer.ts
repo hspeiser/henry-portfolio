@@ -122,7 +122,7 @@ export function createAssemblyRenderer(canvas: HTMLCanvasElement, scene: THREE.S
       void main() {
         vec4 t = texture2D(tDiffuse, vUv);
         if (studio && t.a < 0.001) { gl_FragColor = vec4(0.0); return; }
-        if (studio) t.rgb /= max(t.a, 0.001);
+        if (studio) { t.a = min(t.a, 1.0); t.rgb /= t.a; }
         if (useAO) t.rgb *= texture2D(tAO, vUv).rgb;
         vec3 c = INSET * (SRGB_TO_REC2020 * (t.rgb * exposure));
         c = log2(max(c, 1e-10));
@@ -183,7 +183,16 @@ export function createAssemblyRenderer(canvas: HTMLCanvasElement, scene: THREE.S
     }
     renderer.setRenderTarget(color)
     renderer.render(scene, camera)
-    ao?.render(renderer, color, color, 0, false)
+    // Additive transparent effects must not cast solid silhouettes in the AO map.
+    if (ao) {
+      const layers = camera.layers.mask
+      camera.layers.disable(1)
+      try {
+        ao.render(renderer, color, color, 0, false)
+      } finally {
+        camera.layers.mask = layers
+      }
+    }
     grade.render(renderer, color, color, 0, false)
     if (shaderFailed || gl.isContextLost()) throw new Error("Assembly render unavailable")
   }

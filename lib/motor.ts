@@ -11,6 +11,7 @@ export type Callout = {
   pick: string // regex over part names in the GLB
   label: string
   side: "left" | "right" | "up"
+  alignMobileLeft?: boolean
   at?: "center" | "top" | "rim"
 }
 

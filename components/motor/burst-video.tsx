@@ -40,7 +40,7 @@ export default function BurstVideo({ children }: { children?: React.ReactNode })
             muted={muted}
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             className="aspect-[4/5] w-full object-cover md:aspect-[9/16]"
             onPlay={() => {
               setPlaying(true)

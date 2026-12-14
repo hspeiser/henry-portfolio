@@ -1,6 +1,6 @@
 // Each transparent sheet holds half a scroll stage, in five columns by three
 // rows. Decode only the current sheet and its immediate neighbours.
-export function createScrollFilm(canvas: HTMLCanvasElement) {
+export function createScrollFilm(canvas: HTMLCanvasElement, assetRoot = "/motor", transitions = 6) {
   const ctx = canvas.getContext("2d")
   if (!ctx) return null
   const cache = new Map<number, HTMLImageElement>()
@@ -22,19 +22,19 @@ export function createScrollFilm(canvas: HTMLCanvasElement) {
   }
 
   function load(id: number, priority: "high" | "low") {
-    if (id < 0 || id >= 12 || cache.has(id)) return
+    if (id < 0 || id >= transitions * 2 || cache.has(id)) return
     const image = new Image()
     cache.set(id, image)
     image.decoding = "async"
     image.fetchPriority = priority
     image.onerror = () => { failed.add(id); draw() }
     image.onload = () => { if (Math.floor(frame / 15) === id) draw() }
-    image.src = `/motor/scroll/${id}.webp`
+    image.src = `${assetRoot}/scroll/${id}.webp`
   }
 
   return {
     seek(x: number) {
-      const next = Math.min(179, Math.max(0, Math.round(x * 30)))
+      const next = Math.min(transitions * 30 - 1, Math.max(0, Math.round(x * 30)))
       if (next === frame) return failed.has(Math.floor(next / 15)) || Boolean(cache.get(Math.floor(next / 15))?.naturalWidth)
       frame = next
       const id = Math.floor(frame / 15)

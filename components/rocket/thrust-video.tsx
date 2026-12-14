@@ -1,13 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Pause, Play, Volume2, VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { mono } from "@/components/notebook"
 import { ROCKET_ASSETS, ROCKET_SLUG } from "@/lib/rocket"
 import { trackEvent } from "@/lib/analytics"
 import { INK } from "@/components/motor/charts"
-import { PosterCover, useVideoReady } from "@/components/video-poster"
+import { PosterCover, useVideoReady, watchVideoTime } from "@/components/video-poster"
 
 // A test fire with the load cell log from the same burn drawn over it. Each clip was lined up by
 // the flame itself: where it lights and where it goes out against where the log starts and stops.
@@ -55,12 +55,9 @@ export default function ThrustVideo({
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
-    let raf = 0
-    const tick = () => {
+    const stopWatching = watchVideoTime(v, () => {
       setT(v.currentTime)
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
+    })
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) v.play().catch(() => {})
@@ -70,7 +67,7 @@ export default function ThrustVideo({
     )
     io.observe(v)
     return () => {
-      cancelAnimationFrame(raf)
+      stopWatching()
       io.disconnect()
     }
   }, [])
@@ -79,10 +76,14 @@ export default function ThrustVideo({
   const now = Math.max(0, at(measured, burnT))
   const w = 1000
   const h = 120
-  const path = (pts: [number, number][]) =>
-    pts
-      .map(([bt, f], i) => `${i ? "L" : "M"}${(((bt + IGNITION) / DURATION) * w).toFixed(1)},${(h - (Math.max(0, f) / MAX_N) * h).toFixed(1)}`)
-      .join("")
+  const paths = useMemo(() => {
+    const path = (points: Pts) => points.map(([bt, force], i) => {
+      const x = ((bt + IGNITION) / DURATION) * w
+      const y = h - (Math.max(0, force) / MAX_N) * h
+      return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`
+    }).join("")
+    return { measured: path(measured), sim: sim && path(sim) }
+  }, [measured, sim, IGNITION, DURATION, MAX_N])
 
   const seek = (e: React.PointerEvent<HTMLDivElement>) => {
     const v = videoRef.current
@@ -102,7 +103,7 @@ export default function ThrustVideo({
             muted={muted}
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             className="aspect-video w-full object-cover"
             onPlay={() => {
               setPlaying(true)
@@ -143,8 +144,8 @@ export default function ThrustVideo({
         <div className="px-3 pb-3 pt-2 md:px-5 md:pb-4">
           <div className="cursor-pointer touch-none" onPointerDown={seek}>
             <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-14 w-full md:h-20" aria-hidden>
-              {sim && <path d={path(sim)} fill="none" stroke={INK.sim} strokeWidth={1.5} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />}
-              <path d={path(measured)} fill="none" stroke="rgba(241,240,236,0.55)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+              {sim && <path d={paths.sim} fill="none" stroke={INK.sim} strokeWidth={1.5} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />}
+              <path d={paths.measured} fill="none" stroke="rgba(241,240,236,0.55)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
               <line x1={(t / DURATION) * w} x2={(t / DURATION) * w} y1={0} y2={h} stroke="#ff4a2e" strokeWidth={2} vectorEffect="non-scaling-stroke" />
             </svg>
           </div>

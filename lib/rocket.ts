@@ -62,7 +62,7 @@ export const a1Stages: ExplodeStage[] = [
     kicker: "Assembled",
     title: "151 newton-seconds",
     body: "Put back together it's a G class motor. The flame here follows the thrust curve from our openMotor simulation. It burns for about 1.7 seconds and climbs to over 130 newtons right before it burns out.",
-    callouts: [{ id: "f-nozzle", pick: "^nozzle", label: "1.68 s burn", side: "up", at: "rim" }],
+    callouts: [{ id: "f-nozzle", pick: "^nozzle", label: "1.68 s burn", alignMobileLeft: true, side: "up", at: "rim" }],
   },
 ]
 

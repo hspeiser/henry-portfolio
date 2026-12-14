@@ -1,29 +1,16 @@
 "use client"
 
-import { useState, useEffect, useRef, Suspense } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeOff, RotateCw, ZoomIn, RotateCcw, AlertTriangle } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
-import dynamic from "next/dynamic"
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js"
 import * as THREE from "three"
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js"
 
-// Dynamically import the 3D components to avoid SSR issues
-const Canvas = dynamic(() => import("@react-three/fiber").then((mod) => mod.Canvas), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full aspect-video bg-[#111111] rounded-lg flex items-center justify-center">
-      <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
-    </div>
-  ),
-})
-
-const OrbitControls = dynamic(() => import("@react-three/drei").then((mod) => mod.OrbitControls), { ssr: false })
-const PerspectiveCamera = dynamic(() => import("@react-three/drei").then((mod) => mod.PerspectiveCamera), {
-  ssr: false,
-})
-const Environment = dynamic(() => import("@react-three/drei").then((mod) => mod.Environment), { ssr: false })
-const Center = dynamic(() => import("@react-three/drei").then((mod) => mod.Center), { ssr: false })
-const Html = dynamic(() => import("@react-three/drei").then((mod) => mod.Html), { ssr: false })
+// The same studio preset previously supplied by Drei.
+const STUDIO = "https://raw.githack.com/pmndrs/drei-assets/456060a26bbeb8fdf79326f224b6d99b8bcce736/hdri/studio_small_03_1k.hdr"
 
 // Fallback component for when 3D fails to load
 function ModelViewerFallback({ modelUrl, projectSlug }: { modelUrl: string; projectSlug?: string }) {
@@ -50,175 +37,6 @@ function ModelViewerFallback({ modelUrl, projectSlug }: { modelUrl: string; proj
   )
 }
 
-// STL Loader Component
-function STLModel({ modelUrl, wireframe }: { modelUrl: string; wireframe: boolean }) {
-  const meshRef = useRef<THREE.Mesh>(null)
-  const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null)
-  const [scale, setScale] = useState(1)
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    let isMounted = true
-    setIsLoading(true)
-    setError(null)
-
-    // Function to parse STL file
-    const loadSTL = async () => {
-      try {
-        // Fetch the STL file using proxy
-        const response = await fetch(`/api/model-proxy?url=${encodeURIComponent(modelUrl)}`)
-        if (!response.ok) {
-          throw new Error(`Failed to fetch STL file: ${response.statusText}`)
-        }
-
-        const arrayBuffer = await response.arrayBuffer()
-        const dataView = new DataView(arrayBuffer)
-
-        // Check if it's binary STL (starts with 80-byte header, then 4-byte triangle count)
-        const isBinary = arrayBuffer.byteLength >= 84
-
-        let geometry: THREE.BufferGeometry
-
-        if (isBinary) {
-          // Parse binary STL
-          const triangleCount = dataView.getUint32(80, true)
-          const vertexCount = triangleCount * 3
-
-          const vertices = new Float32Array(vertexCount * 3)
-          const normals = new Float32Array(vertexCount * 3)
-
-          let offset = 84 // Skip header and triangle count
-
-          for (let i = 0; i < triangleCount; i++) {
-            // Read normal (3 floats)
-            const nx = dataView.getFloat32(offset, true)
-            const ny = dataView.getFloat32(offset + 4, true)
-            const nz = dataView.getFloat32(offset + 8, true)
-            offset += 12
-
-            // Read 3 vertices (9 floats)
-            for (let j = 0; j < 3; j++) {
-              const vIndex = (i * 3 + j) * 3
-              vertices[vIndex] = dataView.getFloat32(offset, true)
-              vertices[vIndex + 1] = dataView.getFloat32(offset + 4, true)
-              vertices[vIndex + 2] = dataView.getFloat32(offset + 8, true)
-              offset += 12
-
-              // Set normal for this vertex
-              normals[vIndex] = nx
-              normals[vIndex + 1] = ny
-              normals[vIndex + 2] = nz
-            }
-
-            offset += 2 // Skip attribute byte count
-          }
-
-          geometry = new THREE.BufferGeometry()
-          geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3))
-          geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3))
-        } else {
-          // Parse ASCII STL (fallback)
-          const text = new TextDecoder().decode(arrayBuffer)
-          const vertices: number[] = []
-          const normals: number[] = []
-
-          const vertexPattern = /vertex\s+([-+]?[\d.eE]+)\s+([-+]?[\d.eE]+)\s+([-+]?[\d.eE]+)/g
-          const normalPattern = /facet\s+normal\s+([-+]?[\d.eE]+)\s+([-+]?[\d.eE]+)\s+([-+]?[\d.eE]+)/g
-
-          let normalMatch
-          while ((normalMatch = normalPattern.exec(text)) !== null) {
-            const nx = Number.parseFloat(normalMatch[1])
-            const ny = Number.parseFloat(normalMatch[2])
-            const nz = Number.parseFloat(normalMatch[3])
-
-            // Each facet has 3 vertices with the same normal
-            for (let i = 0; i < 3; i++) {
-              normals.push(nx, ny, nz)
-            }
-          }
-
-          let vertexMatch
-          while ((vertexMatch = vertexPattern.exec(text)) !== null) {
-            vertices.push(
-              Number.parseFloat(vertexMatch[1]),
-              Number.parseFloat(vertexMatch[2]),
-              Number.parseFloat(vertexMatch[3]),
-            )
-          }
-
-          geometry = new THREE.BufferGeometry()
-          geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3))
-          geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3))
-        }
-
-        // Center the geometry and normalize its size so the fixed camera always frames it
-        geometry.center()
-        geometry.computeBoundingSphere()
-        const radius = geometry.boundingSphere?.radius ?? 0
-
-        if (isMounted) {
-          setScale(radius > 0 ? 5 / radius : 1)
-          setGeometry(geometry)
-          setIsLoading(false)
-        }
-      } catch (err) {
-        console.error("Error loading STL:", err)
-        if (isMounted) {
-          setError(err instanceof Error ? err.message : "Failed to load STL file")
-          setIsLoading(false)
-        }
-      }
-    }
-
-    loadSTL()
-
-    return () => {
-      isMounted = false
-      if (geometry) {
-        geometry.dispose()
-      }
-    }
-  }, [modelUrl])
-
-  if (error) {
-    return (
-      <Html center>
-        <div className="bg-black/80 text-white p-4 rounded text-center max-w-xs">
-          <p className="mb-2">{error}</p>
-          <button className="px-3 py-1 bg-primary text-white rounded text-sm" onClick={() => window.location.reload()}>
-            Retry
-          </button>
-        </div>
-      </Html>
-    )
-  }
-
-  if (isLoading || !geometry) {
-    return (
-      <Html center>
-        <div className="bg-black/80 text-white p-4 rounded-lg text-center">
-          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-2"></div>
-          <p>Loading 3D model...</p>
-        </div>
-      </Html>
-    )
-  }
-
-  return (
-    <mesh ref={meshRef} geometry={geometry} scale={scale}>
-      <meshStandardMaterial
-        color={wireframe ? "white" : "#3f88c5"}
-        wireframe={wireframe}
-        side={THREE.DoubleSide}
-        flatShading={!wireframe}
-        metalness={0.15}
-        roughness={0.55}
-      />
-    </mesh>
-  )
-}
-
 interface ModelViewerProps {
   modelUrl: string
   projectSlug?: string
@@ -227,88 +45,168 @@ interface ModelViewerProps {
 export default function ModelViewer({ modelUrl, projectSlug }: ModelViewerProps) {
   const [wireframe, setWireframe] = useState(false)
   const [autoRotate, setAutoRotate] = useState(true)
-  const [resetKey, setResetKey] = useState(0)
-  const [isClient, setIsClient] = useState(false)
-  const [hasError, setHasError] = useState(false)
-  const [hasTrackedView, setHasTrackedView] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading")
+  const viewer = useRef<{
+    controls: OrbitControls
+    material: THREE.MeshStandardMaterial
+    schedule: () => void
+  } | null>(null)
+  const failed = status === "failed"
 
   useEffect(() => {
-    setIsClient(true)
-
-    // Track model view (only once per model)
-    if (!hasTrackedView && projectSlug) {
-      trackEvent.modelView(projectSlug, modelUrl)
-      setHasTrackedView(true)
+    const canvas = canvasRef.current
+    if (!canvas || failed) return
+    const controller = new AbortController()
+    const { signal } = controller
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
+    } catch {
+      setStatus("failed")
+      return
     }
-  }, [modelUrl, projectSlug, hasTrackedView])
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000)
+    camera.position.z = 12.5
+    const controls = new OrbitControls(camera, canvas)
+    controls.enableDamping = true
+    controls.minDistance = 2.5
+    controls.maxDistance = 50
+    controls.autoRotateSpeed = 1
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      controls.touches = { ONE: -1 as THREE.TOUCH, TWO: THREE.TOUCH.DOLLY_ROTATE }
+      canvas.style.touchAction = "pan-y"
+    }
+    const spot = new THREE.SpotLight(0xffffff, 1, 0, 0.15, 1)
+    spot.position.set(10, 10, 10)
+    const point = new THREE.PointLight(0xffffff, 0.5)
+    point.position.set(-10, -10, -10)
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5), spot, point)
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x3f88c5, side: THREE.DoubleSide, flatShading: true, metalness: 0.15, roughness: 0.55,
+    })
+    let geometry: THREE.BufferGeometry | undefined
+    let raf = 0
+    let visible = false
+    let started = false
+    let last = performance.now()
+    function schedule() {
+      if (visible && geometry && !raf && !signal.aborted) raf = requestAnimationFrame(render)
+    }
+    function render(now: number) {
+      raf = 0
+      controls.update(Math.min((now - last) / 1000, 0.1))
+      last = now
+      renderer.render(scene, camera)
+      if (controls.autoRotate) schedule()
+    }
+    viewer.current = { controls, material, schedule }
+    controls.addEventListener("change", schedule)
+    const fail = () => {
+      if (!signal.aborted) setStatus("failed")
+    }
+    canvas.addEventListener("webglcontextlost", fail)
+    async function load() {
+      if (projectSlug) trackEvent.modelView(projectSlug, modelUrl)
+      new RGBELoader().load(STUDIO, texture => {
+        if (signal.aborted) return texture.dispose()
+        texture.mapping = THREE.EquirectangularReflectionMapping
+        scene.environment = texture
+        schedule()
+      }, undefined, () => {
+        if (!signal.aborted) {
+          scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 2))
+          schedule()
+        }
+      })
+      const response = await fetch(`/api/model-proxy?url=${encodeURIComponent(modelUrl)}`, { signal })
+      if (!response.ok) return fail()
+      const bytes = await response.arrayBuffer()
+      if (signal.aborted) return
+      geometry = new STLLoader().parse(bytes)
+      geometry.center()
+      geometry.computeBoundingSphere()
+      const radius = geometry.boundingSphere?.radius
+      if (!radius || !Number.isFinite(radius)) return fail()
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.scale.setScalar(5 / radius)
+      scene.add(mesh)
+      setStatus("ready")
+      schedule()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (!visible) {
+        cancelAnimationFrame(raf)
+        raf = 0
+        return
+      }
+      if (!started) {
+        started = true
+        load().catch(fail)
+      }
+      schedule()
+    })
+    observer.observe(canvas)
+    const resize = new ResizeObserver(() => {
+      const { clientWidth: width, clientHeight: height } = canvas
+      if (!width || !height) return
+      renderer.setDrawingBufferSize(width, height, Math.min(window.devicePixelRatio, 2))
+      camera.aspect = width / height
+      camera.updateProjectionMatrix()
+      schedule()
+    })
+    resize.observe(canvas)
+    return () => {
+      controller.abort()
+      viewer.current = null
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      resize.disconnect()
+      canvas.removeEventListener("webglcontextlost", fail)
+      controls.removeEventListener("change", schedule)
+      controls.dispose()
+      geometry?.dispose()
+      material.dispose()
+      scene.environment?.dispose()
+      renderer.dispose()
+    }
+  }, [modelUrl, projectSlug, failed])
 
-  // Function to reset camera position
-  const handleReset = () => {
-    setResetKey((prev) => prev + 1)
-  }
+  useEffect(() => {
+    const current = viewer.current
+    if (!current) return
+    current.controls.autoRotate = autoRotate
+    current.material.color.set(wireframe ? 0xffffff : 0x3f88c5)
+    current.material.wireframe = wireframe
+    current.material.flatShading = !wireframe
+    current.material.needsUpdate = true
+    current.schedule()
+  }, [autoRotate, wireframe, modelUrl, projectSlug])
 
-  // If not client-side or has error, show fallback
-  if (!isClient || hasError) {
-    return <ModelViewerFallback modelUrl={modelUrl} projectSlug={projectSlug} />
-  }
-
-  // Models are normalized to a radius of 5, so a fixed camera frames everything
-  const cameraDistance = 12.5
+  if (failed) return <ModelViewerFallback modelUrl={modelUrl} projectSlug={projectSlug} />
 
   return (
     <div className="flex flex-col">
       <div className="w-full aspect-video rounded-lg overflow-hidden border bg-[#111111] relative">
-        <Suspense
-          fallback={
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
-            </div>
-          }
-        >
-          <Canvas
-            key={resetKey}
-            shadows
-            dpr={[1, 2]}
-            camera={{ position: [0, 0, cameraDistance], fov: 50 }}
-            onError={() => setHasError(true)}
-          >
-            <PerspectiveCamera makeDefault position={[0, 0, cameraDistance]} />
-
-            {/* Lighting */}
-            <ambientLight intensity={0.5} />
-            <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} castShadow />
-            <pointLight position={[-10, -10, -10]} intensity={0.5} />
-
-            {/* STL Model */}
-            <Center>
-              <STLModel modelUrl={modelUrl} wireframe={wireframe} />
-            </Center>
-
-            {/* Environment and controls */}
-            <Environment preset="studio" />
-            <OrbitControls
-              enablePan={true}
-              enableZoom={true}
-              enableRotate={true}
-              minDistance={2.5}
-              maxDistance={50}
-              autoRotate={autoRotate}
-              autoRotateSpeed={1}
-              makeDefault
-            />
-          </Canvas>
-        </Suspense>
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-label="Interactive 3D model" />
+        {status === "loading" && (
+          <div role="status" className="absolute inset-0 grid place-items-center text-sm text-white">Loading 3D model…</div>
+        )}
 
         {/* Overlay instructions */}
         <div className="absolute bottom-2 left-2 right-2 flex justify-center pointer-events-none">
           <div className="bg-black/50 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm">
-            Drag to rotate • Scroll to zoom • Shift+drag to pan
+            <span className="pointer-coarse:hidden">Drag to rotate • Scroll to zoom • Shift+drag to pan</span>
+            <span className="hidden pointer-coarse:inline">Use two fingers to rotate and zoom</span>
           </div>
         </div>
       </div>
 
       <div className="flex justify-center gap-2 mt-4 flex-wrap">
-        <Button variant="outline" size="sm" className="flex items-center gap-1 bg-transparent" onClick={handleReset}>
+        <Button variant="outline" size="sm" className="flex items-center gap-1 bg-transparent" onClick={() => viewer.current?.controls.reset()}>
           <RotateCw className="h-4 w-4" />
           <span>Reset View</span>
         </Button>

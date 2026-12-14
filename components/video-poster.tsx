@@ -66,3 +66,32 @@ export function PosterCover({ src, ready, className }: { src: string; ready: boo
     />
   )
 }
+
+// Keep overlays in sync while playing and after a paused seek, without polling idle videos.
+export function watchVideoTime(video: HTMLVideoElement, update: () => void) {
+  let frame = 0
+  const tick = () => {
+    update()
+    frame = video.paused || video.ended ? 0 : requestAnimationFrame(tick)
+  }
+  const start = () => {
+    if (!frame) tick()
+  }
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    frame = 0
+    update()
+  }
+  video.addEventListener("playing", start)
+  video.addEventListener("pause", stop)
+  video.addEventListener("waiting", stop)
+  video.addEventListener("seeked", update)
+  start()
+  return () => {
+    cancelAnimationFrame(frame)
+    video.removeEventListener("playing", start)
+    video.removeEventListener("pause", stop)
+    video.removeEventListener("waiting", stop)
+    video.removeEventListener("seeked", update)
+  }
+}

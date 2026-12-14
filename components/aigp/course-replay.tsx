@@ -30,14 +30,18 @@ export const LAP_COLORS = ["#a3a19b", "#e8c14a", "#5b9dff", "#ff4a2e"]
 const toV = (n: number, e: number, d: number) => new THREE.Vector3(e, -d, -n)
 const FLOOR = -2.6
 
-function lapPoint(lap: Lap, t: number) {
+function lapPoint(lap: Lap, t: number, out = new THREE.Vector3()) {
   const n = lap.xyz.length / 3
   const f = Math.min(n - 1, Math.max(0, (t - lap.t0) * 30))
   const i = Math.floor(f)
   const j = Math.min(n - 1, i + 1)
   const a = f - i
   const x = lap.xyz
-  return toV(x[i * 3] * (1 - a) + x[j * 3] * a, x[i * 3 + 1] * (1 - a) + x[j * 3 + 1] * a, x[i * 3 + 2] * (1 - a) + x[j * 3 + 2] * a)
+  return out.set(
+    x[i * 3 + 1] * (1 - a) + x[j * 3 + 1] * a,
+    -(x[i * 3 + 2] * (1 - a) + x[j * 3 + 2] * a),
+    -(x[i * 3] * (1 - a) + x[j * 3] * a),
+  )
 }
 
 function lapSpeed(lap: Lap, t: number) {
@@ -80,7 +84,9 @@ export default function CourseReplay() {
   const clock = useRef(START)
   const playingRef = useRef(false)
   const followRef = useRef(false)
-  const visibleRef = useRef(false)
+  const invalidate = useRef<() => void>(() => {})
+  const [visible, setVisible] = useState(false)
+  const [failed, setFailed] = useState(false)
   const shownRef = useRef<boolean[]>(LAPS.map(() => true))
   const [t, setT] = useState(START)
   const [playing, setPlaying] = useState(false)
@@ -90,9 +96,11 @@ export default function CourseReplay() {
 
   useEffect(() => {
     followRef.current = follow
+    invalidate.current()
   }, [follow])
   useEffect(() => {
     shownRef.current = shown
+    invalidate.current()
   }, [shown])
 
   useEffect(() => {
@@ -100,7 +108,15 @@ export default function CourseReplay() {
     const host = wrap.current
     if (!canvas || !host) return
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+    } catch {
+      setFailed(true)
+      return
+    }
+    const onLost = () => setFailed(true)
+    canvas.addEventListener("webglcontextlost", onLost)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     const scene = new THREE.Scene()
     scene.fog = new THREE.Fog(0x151514, 200, 480)
@@ -194,8 +210,10 @@ export default function CourseReplay() {
       scene.add(full)
       const trailN = 60
       const trailGeo = new THREE.BufferGeometry()
-      trailGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(trailN * 3), 3))
+      trailGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(trailN * 3), 3).setUsage(THREE.DynamicDrawUsage))
       const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 }))
+      // The trail moves around the entire course, beyond its first frame's bounding sphere.
+      trail.frustumCulled = false
       scene.add(trail)
       const dot = new THREE.Mesh(new THREE.SphereGeometry(isRecord ? 1.2 : 0.95, 18, 12), new THREE.MeshBasicMaterial({ color }))
       scene.add(dot)
@@ -204,24 +222,44 @@ export default function CourseReplay() {
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, depthWrite: false }),
       )
       dot.add(halo)
-      return { lap, full, trail, trailN, dot }
+      return { lap, full, trail, trailN, dot, lastTime: NaN }
     })
 
+    let inView = false
+    let raf = 0
+    let last = performance.now()
+    const schedule = () => {
+      if (inView && !raf) raf = requestAnimationFrame(frame)
+    }
+    invalidate.current = schedule
+    controls.addEventListener("change", schedule)
     const resize = () => {
       const w = host.clientWidth
       const h = host.clientHeight
+      if (!w || !h) return
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
+      schedule()
     }
     const ro = new ResizeObserver(resize)
     ro.observe(host)
     resize()
 
+    const video = videoRef.current
     const io = new IntersectionObserver(
       ([e]) => {
-        visibleRef.current = e.isIntersecting
-        if (e.isIntersecting && !started.current) {
+        inView = e.isIntersecting
+        setVisible(inView)
+        if (inView) {
+          last = performance.now()
+          schedule()
+        } else {
+          cancelAnimationFrame(raf)
+          raf = 0
+          video?.pause()
+        }
+        if (inView && !started.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           started.current = true
           playingRef.current = true
           setPlaying(true)
@@ -229,17 +267,18 @@ export default function CourseReplay() {
       },
       { threshold: 0.35 },
     )
-    io.observe(host)
+    io.observe(host.parentElement ?? host)
 
     const chase = new THREE.Vector3()
-    let last = performance.now()
-    let raf = 0
+    const trailPoint = new THREE.Vector3()
+    const recordPoint = new THREE.Vector3()
+    const direction = new THREE.Vector3()
     let uiTick = 0
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame)
+      raf = 0
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
-      if (!visibleRef.current) return
+      if (!inView) return
       const v = videoRef.current
       if (playingRef.current) {
         // the onboard video is the master clock while it covers the lap
@@ -260,11 +299,13 @@ export default function CourseReplay() {
         L.trail.visible = on
         L.dot.visible = on
         if (!on) return
-        const p = lapPoint(L.lap, Math.min(tc, L.lap.time))
-        L.dot.position.copy(p)
+        const time = Math.min(tc, L.lap.time)
+        if (time === L.lastTime) return
+        L.lastTime = time
+        lapPoint(L.lap, time, L.dot.position)
         const arr = L.trail.geometry.attributes.position.array as Float32Array
         for (let k = 0; k < L.trailN; k++) {
-          const q = lapPoint(L.lap, Math.min(tc, L.lap.time) - (L.trailN - 1 - k) * 0.025)
+          const q = lapPoint(L.lap, time - (L.trailN - 1 - k) * 0.025, trailPoint)
           arr[k * 3] = q.x
           arr[k * 3 + 1] = q.y
           arr[k * 3 + 2] = q.z
@@ -272,60 +313,66 @@ export default function CourseReplay() {
         L.trail.geometry.attributes.position.needsUpdate = true
       })
       if (followRef.current) {
-        const p = lapPoint(RECORD, Math.min(tc, RECORD.time))
-        const ahead = lapPoint(RECORD, Math.min(tc, RECORD.time) + 0.6)
-        const dir = ahead.clone().sub(p).setY(0)
+        const p = lapPoint(RECORD, Math.min(tc, RECORD.time), recordPoint)
+        const dir = lapPoint(RECORD, Math.min(tc, RECORD.time) + 0.6, direction).sub(p).setY(0)
         if (dir.lengthSq() < 1e-4) dir.set(0, 0, -1)
         dir.normalize()
-        chase.copy(p).addScaledVector(dir, -16).add(new THREE.Vector3(0, 9, 0))
+        chase.copy(p).addScaledVector(dir, -16)
+        chase.y += 9
         camera.position.lerp(chase, 1 - Math.pow(0.02, dt))
         controls.target.lerp(p, 1 - Math.pow(0.001, dt))
       }
       controls.update()
       renderer.render(scene, camera)
-      if (++uiTick % 3 === 0) setT(tc)
+      if (++uiTick % 3 === 0 || !playingRef.current) setT(tc)
+      if (playingRef.current) schedule()
     }
-    raf = requestAnimationFrame(frame)
 
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
+      invalidate.current = () => {}
+      controls.removeEventListener("change", schedule)
+      canvas.removeEventListener("webglcontextlost", onLost)
       controls.dispose()
       renderer.dispose()
       scene.traverse((o) => {
         const m = o as THREE.Mesh
+        if (o instanceof THREE.Sprite) o.material.map?.dispose()
         m.geometry?.dispose?.()
         const mat = m.material as THREE.Material | THREE.Material[] | undefined
         if (Array.isArray(mat)) mat.forEach((x) => x.dispose())
         else mat?.dispose?.()
       })
     }
-  }, [])
+  }, [failed])
 
   // keep the video on the same clock when the replay is played, paused or scrubbed
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
-    if (playing) {
+    invalidate.current()
+    if (playing && visible) {
       const vt = STEP_AT + (clock.current - RECORD.t0)
       if (vt >= 0 && vt < (v.duration || 99)) {
         if (Math.abs(v.currentTime - vt) > 0.2) v.currentTime = vt
         v.play().catch(() => {})
       }
     } else v.pause()
-  }, [playing])
+  }, [playing, visible])
 
   const seek = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     const tt = START + ((e.clientX - r.left) / r.width) * (END - START)
     clock.current = tt
     setT(tt)
+    invalidate.current()
     const v = videoRef.current
     if (v) {
       const vt = STEP_AT + (tt - RECORD.t0)
       v.currentTime = Math.max(0, Math.min((v.duration || 40) - 0.1, vt))
-      if (playingRef.current && vt < (v.duration || 40)) v.play().catch(() => {})
+      if (visible && playingRef.current && vt < (v.duration || 40)) v.play().catch(() => {})
     }
   }
 
@@ -338,6 +385,7 @@ export default function CourseReplay() {
   const restart = () => {
     clock.current = START
     setT(START)
+    invalidate.current()
     const v = videoRef.current
     if (v) v.currentTime = 0
     playingRef.current = true
@@ -346,6 +394,14 @@ export default function CourseReplay() {
 
   const rec = useMemo(() => ({ gates: gatesPassed(RECORD, t), speed: lapSpeed(RECORD, Math.min(t, RECORD.time)) }), [t])
   const btn = "flex h-9 items-center justify-center gap-1.5 rounded-full bg-background/80 px-3 text-xs backdrop-blur transition-colors hover:text-signal"
+
+  if (failed) {
+    return (
+      <video controls playsInline className="aspect-video w-full rounded-2xl bg-black"
+        aria-label="Record lap onboard video" src={`${AIGP_ASSETS}/video/onboard-record.mp4`}
+        poster={`${AIGP_ASSETS}/video/onboard-record.jpg`} />
+    )
+  }
 
   return (
     <figure>
@@ -380,7 +436,7 @@ export default function CourseReplay() {
                 poster={`${AIGP_ASSETS}/video/onboard-record.jpg`}
                 muted
                 playsInline
-                preload="metadata"
+                preload="none"
                 className="aspect-video w-full object-cover"
               />
               <PosterCover src={`${AIGP_ASSETS}/video/onboard-record.jpg`} ready={ready} />

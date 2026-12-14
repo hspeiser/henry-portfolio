@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import dynamic from "next/dynamic"
+import { ProgressiveAssembly } from "@/components/motor/motor-assembly"
 import Link from "next/link"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { projects } from "@/lib/projects"
@@ -16,7 +16,7 @@ import { INK, LineChart } from "@/components/motor/charts"
 import ThrustVideo from "@/components/rocket/thrust-video"
 import type { MotorPhoto } from "@/lib/motor"
 
-const ExplodedA1 = dynamic(() => import("@/components/rocket/exploded-a1"), { ssr: false })
+const loadRocket = () => import("@/components/rocket/exploded-a1")
 
 type Pts = [number, number][]
 const burns = data.burns
@@ -136,9 +136,10 @@ export default function RocketPage() {
       </div>
 
       {/* Exploded view */}
-      <div id="assembly" className="scroll-mt-14 border-y border-foreground/15 bg-black">
+      <div id="assembly" className="scroll-mt-14 border-y border-foreground/15 bg-[#050505]">
         <div className="mx-auto max-w-[1400px]">
-          <ExplodedA1 stages={a1Stages} modelUrl={`${ROCKET_ASSETS}/a1.glb`} />
+          <ProgressiveAssembly stages={a1Stages} assetRoot={ROCKET_ASSETS} loadViewer={loadRocket}
+            modelUrl={`${ROCKET_ASSETS}/assembly.glb`} />
         </div>
       </div>
 

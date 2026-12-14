@@ -6,7 +6,7 @@ import geo from "@/lib/motor-geometry.json"
 import { cn } from "@/lib/utils"
 import { mono } from "@/components/notebook"
 import { MOTOR_ASSETS } from "@/lib/motor"
-import { PosterCover, useVideoReady } from "@/components/video-poster"
+import { PosterCover, useVideoReady, watchVideoTime } from "@/components/video-poster"
 
 // Left: the real lamination outline, straight from the DXF that got laser cut, with the
 // magnets and the three phases drawn in. Right: the FEMM field solved at the same rotor
@@ -77,20 +77,17 @@ export default function HowItWorks() {
       { threshold: 0.3 },
     )
     io.observe(v)
-    let raf = 0
-    const tick = () => {
+    const stopWatching = watchVideoTime(v, () => {
       if (v.duration) {
         const t = v.currentTime
         if (t < lastT.current - v.duration / 2) turns.current = (turns.current + 1) % 14 // the loop wrapped
         lastT.current = t
         setAngle(SIM_START + POLE_PITCH * (turns.current + t / v.duration))
       }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
+    })
     return () => {
       io.disconnect()
-      cancelAnimationFrame(raf)
+      stopWatching()
     }
   }, [])
 
@@ -166,7 +163,7 @@ export default function HowItWorks() {
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               className="aspect-square w-full"
               aria-label="Simulated magnetic field at the same rotor position"
               onPlay={() => setPlaying(true)}

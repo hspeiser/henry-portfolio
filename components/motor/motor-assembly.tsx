@@ -7,9 +7,13 @@ import { createScrollFilm } from "./scroll-film"
 import styles from "./studio.module.css"
 
 
-// The six Cycles renders and the live model use the same scroll range. Keep the
+// The Cycles renders and the live model use the same scroll range. Keep the
 // current frame visible until WebGL has actually drawn, even on a failed download.
-export default function MotorAssembly(props: AssemblyProps) {
+type ProgressiveProps = AssemblyProps & {
+  assetRoot: string
+  loadViewer: () => Promise<{ default: ComponentType<AssemblyProps> }>
+}
+export function ProgressiveAssembly({ assetRoot, loadViewer, ...props }: ProgressiveProps) {
   const section = useRef<HTMLDivElement>(null)
   const filmCanvas = useRef<HTMLCanvasElement>(null)
   const [near, setNear] = useState(false)
@@ -44,16 +48,16 @@ export default function MotorAssembly(props: AssemblyProps) {
       return
     }
     let active = true
-    import("./exploded-motor").then(module => {
+    loadViewer().then(module => {
       if (active) setViewer(() => module.default)
     }).catch(() => { if (active) setMode("failed") })
     return () => { active = false }
-  }, [mode, near])
+  }, [mode, near, loadViewer])
 
   useEffect(() => {
     if (ready || mode !== "failed" || !section.current) return
     const el = section.current
-    const film = filmCanvas.current ? createScrollFilm(filmCanvas.current) : null
+    const film = filmCanvas.current ? createScrollFilm(filmCanvas.current, assetRoot, count - 1) : null
     let raf = 0
     let target = 0
     let position = 0
@@ -88,7 +92,7 @@ export default function MotorAssembly(props: AssemblyProps) {
       window.removeEventListener("scroll", update)
       window.removeEventListener("resize", update)
     }
-  }, [ready, count, mode])
+  }, [ready, count, mode, assetRoot])
 
   const showModel = useCallback(() => setReady(true), [])
   const showFrames = useCallback(() => {
@@ -105,7 +109,7 @@ export default function MotorAssembly(props: AssemblyProps) {
       {!ready && (
         <div className={styles.preview}>
           {mode === "failed" && <canvas ref={filmCanvas} width={720} height={576} aria-hidden />}
-          <img src={`/motor/stage-${mode === "failed" && index < count - 1 ? index : 0}.webp`} alt={stage.title} width={900} height={720} />
+          <img src={`${assetRoot}/stage-${mode === "failed" && index < count - 1 ? index : 0}.webp`} alt={stage.title} width={900} height={720} />
           <div className={styles.caption}>
             <div className={mono.className + " text-[11px] uppercase tracking-wider"}>
               <span className="mr-3 text-signal">0{index + 1} / 0{count}</span>{stage.kicker}
@@ -121,4 +125,9 @@ export default function MotorAssembly(props: AssemblyProps) {
       )}
     </div>
   )
+}
+
+const loadMotor = () => import("./exploded-motor")
+export default function MotorAssembly(props: AssemblyProps) {
+  return <ProgressiveAssembly {...props} assetRoot="/motor" loadViewer={loadMotor} />
 }

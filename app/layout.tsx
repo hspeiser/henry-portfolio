@@ -9,6 +9,7 @@ import { sans } from "@/components/notebook"
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.henryspeiser.com"),
   title: "Henry Speiser",
   keywords: [
     "Henry Speiser",
