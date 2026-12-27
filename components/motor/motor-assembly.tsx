@@ -3,19 +3,17 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react"
 import type { AssemblyProps } from "@/components/assembly-viewer"
 import { mono } from "@/components/notebook"
-import { createScrollFilm } from "./scroll-film"
 import styles from "./studio.module.css"
 
 
-// The Cycles renders and the live model use the same scroll range. Keep the
-// current frame visible until WebGL has actually drawn, even on a failed download.
+// The stills are frames of the live model, one per stage. The first one holds the space until
+// WebGL has drawn, and if it never does they step through the same scroll range.
 type ProgressiveProps = AssemblyProps & {
   assetRoot: string
   loadViewer: () => Promise<{ default: ComponentType<AssemblyProps> }>
 }
 export function ProgressiveAssembly({ assetRoot, loadViewer, ...props }: ProgressiveProps) {
   const section = useRef<HTMLDivElement>(null)
-  const filmCanvas = useRef<HTMLCanvasElement>(null)
   const [near, setNear] = useState(false)
   const [Viewer, setViewer] = useState<ComponentType<AssemblyProps> | null>(null)
   const [mode, setMode] = useState<"auto" | "request" | "failed">("auto")
@@ -57,42 +55,19 @@ export function ProgressiveAssembly({ assetRoot, loadViewer, ...props }: Progres
   useEffect(() => {
     if (ready || mode !== "failed" || !section.current) return
     const el = section.current
-    const film = filmCanvas.current ? createScrollFilm(filmCanvas.current, assetRoot, count - 1) : null
-    let raf = 0
-    let target = 0
-    let position = 0
-    let last = 0
-    const paint = (now: number) => {
-      raf = 0
-      const elapsed = (now - last) / 1000
-      last = now
-      const dt = Math.min(0.05, elapsed)
-      const previous = position
-      const limit = Math.min(0.1, dt * 5) / count
-      const delta = (target - position) * (1 - Math.exp(-7.5 * dt))
-      position += Math.max(-limit, Math.min(limit, delta))
-      if (Math.abs(target - position) < 0.0005) position = target
-      const x = Math.min(count - 1, position * count)
-      // A sheet arriving late should continue from the previous pose.
-      if (film && !film.seek(x)) position = previous
-      else setIndex(Math.min(count - 1, Math.floor(x + 0.4)))
-      if (position !== target) raf = requestAnimationFrame(paint)
-    }
     const update = () => {
       const rect = el.getBoundingClientRect()
-      target = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height - innerHeight)))
-      if (!raf) raf = requestAnimationFrame(paint)
+      const p = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height - innerHeight)))
+      setIndex(Math.min(count - 1, Math.floor(p * count + 0.4)))
     }
     update()
     window.addEventListener("scroll", update, { passive: true })
     window.addEventListener("resize", update)
     return () => {
-      cancelAnimationFrame(raf)
-      film?.dispose()
       window.removeEventListener("scroll", update)
       window.removeEventListener("resize", update)
     }
-  }, [ready, count, mode, assetRoot])
+  }, [ready, count, mode])
 
   const showModel = useCallback(() => setReady(true), [])
   const showFrames = useCallback(() => {
@@ -100,16 +75,19 @@ export function ProgressiveAssembly({ assetRoot, loadViewer, ...props }: Progres
     setViewer(null)
     setMode("failed")
   }, [])
-  const stage = props.stages[mode === "failed" ? index : 0]
+  const still = mode === "failed" ? index : 0
+  const stage = props.stages[still]
   return (
-    <div ref={section} className={styles.studio} style={{ height: (count + 1) * 95 + "vh" }}>
+    <div ref={section} className={styles.studio} style={{ height: (count + 1) * 80 + "vh" }}>
       {Viewer && <div className="absolute inset-0" style={{ visibility: ready ? "visible" : "hidden" }}>
         <Viewer {...props} onReady={showModel} onFailure={showFrames} />
       </div>}
       {!ready && (
         <div className={styles.preview}>
-          {mode === "failed" && <canvas ref={filmCanvas} width={720} height={576} aria-hidden />}
-          <img src={`${assetRoot}/stage-${mode === "failed" && index < count - 1 ? index : 0}.webp`} alt={stage.title} width={900} height={720} />
+          <picture>
+            <source media="(max-aspect-ratio: 21/20)" srcSet={`${assetRoot}/stage-${still}-tall.webp`} />
+            <img src={`${assetRoot}/stage-${still}.webp`} alt={stage.title} />
+          </picture>
           <div className={styles.caption}>
             <div className={mono.className + " text-[11px] uppercase tracking-wider"}>
               <span className="mr-3 text-signal">0{index + 1} / 0{count}</span>{stage.kicker}

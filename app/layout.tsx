@@ -6,11 +6,14 @@ import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import PostHogInit from "@/components/posthog-init"
 import { sans } from "@/components/notebook"
+import { PersonJsonLd, siteDescription } from "@/lib/site"
 
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.henryspeiser.com"),
   title: "Henry Speiser",
+  description: siteDescription,
+  alternates: { canonical: "./" },
   keywords: [
     "Henry Speiser",
     "Engineer",
@@ -32,6 +35,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://henryspeiser.com",
     title: "Henry Speiser",
+    description: siteDescription,
     siteName: "Henry Speiser Portfolio",
   },
   twitter: {
@@ -67,6 +71,7 @@ export default function RootLayout({
         <link rel="manifest" href="/site.webmanifest" />
       </head>
       <body className={`${sans.className} notebook antialiased selection:bg-signal selection:text-white`}>
+        <PersonJsonLd />
         {children}
         <Toaster />
         <Analytics />

@@ -8,53 +8,18 @@ export const ROCKET_SLUG = "custom-rocket"
 
 export const a1Stages: ExplodeStage[] = [
   {
-    id: "whole",
-    kicker: "Keep scrolling",
+    id: "apart",
+    kicker: "Taken apart",
     title: "The A1 motor",
-    body: "An aluminum tube 1.5 inches across with a nozzle on one end and a cap on the other. Nothing is glued. Everything is held in by snap rings, so the case can be cleaned out and used again.",
+    body: "76 grams of APCP sit inside a phenolic liner, which keeps the heat off the aluminum case just long enough for the burn to finish. The nozzle seals one end and the back cap seals the other. Nothing is glued. Snap rings hold it all in, so the case can be cleaned out and used again.",
     callouts: [
-      { id: "w-case", pick: "^casing", label: "Aluminum case", side: "up", at: "rim" },
-      { id: "w-nozzle", pick: "^nozzle", label: "Nozzle", side: "right" },
-    ],
-  },
-  {
-    id: "nozzle",
-    kicker: "Back end",
-    title: "Nozzle and snap rings",
-    body: "The nozzle is converging-diverging, with a 0.17 inch throat. An O-ring in its groove seals it to the tube, and an internal snap ring behind it takes the push. The one external snap ring clips around the outside of the case. Ours ended up 3D printed in steel, because aluminum ones melted.",
-    callouts: [
-      { id: "n-nozzle", pick: "^nozzle", label: "Nozzle and O-ring", side: "up", at: "rim" },
-      { id: "n-ring", pick: "^snapring_int_2", label: "Internal snap ring", side: "up", at: "rim" },
-      { id: "n-ext", pick: "^snapring_ext", label: "External snap ring", side: "up", at: "rim" },
-    ],
-  },
-  {
-    id: "cap",
-    kicker: "Front end",
-    title: "The back cap",
-    body: "The front is sealed by what we called the back cap. It's basically a nozzle without the hole, with one O-ring and an internal snap ring of its own.",
-    callouts: [
-      { id: "c-cap", pick: "^bulkhead", label: "Back cap and O-ring", side: "up", at: "rim" },
-    ],
-  },
-  {
-    id: "liner",
-    kicker: "Inside the case",
-    title: "A phenolic liner",
-    body: "The propellant burns at well over a thousand degrees and aluminum melts a lot lower than that. A phenolic tube between them protects the case just long enough for the burn to finish.",
-    callouts: [
-      { id: "l-liner", pick: "^liner", label: "Phenolic liner", side: "up", at: "rim" },
-      { id: "l-case", pick: "^casing", label: "Case", side: "left", at: "rim" },
-    ],
-  },
-  {
-    id: "grain",
-    kicker: "The propellant",
-    title: "76 grams of APCP",
-    body: "Ammonium perchlorate, aluminum powder and HTPB resin, packed into the liner and cured for 48 hours. The 0.3 inch hole down the middle lets it burn from the inside out, so the burning area grows and the thrust goes up as it burns.",
-    callouts: [
-      { id: "g-grain", pick: "^grain", label: "APCP grain, 3.8 in", side: "up", at: "rim" },
-      { id: "g-liner", pick: "^liner", label: "Phenolic liner", side: "left", at: "rim" },
+      { id: "a-cap", column: true, pick: "^bulkhead", label: "Back cap and O-ring", side: "up", at: "rim" },
+      { id: "a-case", column: true, pick: "^casing", label: "Aluminum case", side: "down", at: "rim" },
+      { id: "a-ext", column: true, pick: "^snapring_ext", label: "External snap ring", side: "up", at: "rim" },
+      { id: "a-liner", column: true, pick: "^liner", label: "Phenolic liner", side: "down", at: "rim" },
+      { id: "a-grain", column: true, pick: "^grain", label: "APCP grain", side: "up", at: "rim" },
+      { id: "a-nozzle", column: true, pick: "^nozzle", label: "Nozzle and O-ring", side: "down", at: "rim" },
+      { id: "a-ring", column: true, pick: "^snapring_int_2", label: "Internal snap ring", side: "up", at: "rim" },
     ],
   },
   {
@@ -66,9 +31,15 @@ export const a1Stages: ExplodeStage[] = [
   },
 ]
 
-
 // Note positions are fractions of the cropped image. x,y is the thing, lx,ly is where the label sits.
 export const photos: Record<string, MotorPhoto> = {
+  overview: {
+    file: "overview",
+    w: 2000,
+    h: 1600,
+    alt: "Rocket motors and nozzles laid out on a paper towel between the rocket car and the rocket",
+    caption: "The evolution of our rocket motors and nozzles.",
+  },
   knsbPot: {
     file: "knsb-pot",
     w: 1800,

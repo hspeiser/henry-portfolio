@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import type React from "react"
+import { ProjectJsonLd } from "@/lib/site"
 
 const title = "Custom Outrunner Actuator · Henry Speiser"
 const description =
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 }
 
 export default function MotorLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return <><ProjectJsonLd slug="custom-motor" />{children}</>
 }

@@ -262,9 +262,13 @@ const createMotion: AssemblyMotion = (spin) => {
       spin.add(mesh)
     },
     update({ parts, x, p, dt, N, now, pixelsPerUnit }) {
-      // one eased 0..1 per explode step, all folded back in the last stage
-      const back = ease(clamp01((x - (N - 2)) / 0.75))
-      const [e1, e2, e3, e4] = [1, 2, 3, 4].map((i) => ease(clamp01((x - (i - 1)) / 0.7)) * (1 - back))
+      // starts fully apart, then goes together in order: propellant into the liner, liner into
+      // the case, then both ends. It is closed by x = 0.9 and fires after that.
+      const open = (from: number, to: number) => 1 - ease(clamp01((x - from) / (to - from)))
+      const e4 = open(0.46, 0.66)
+      const e3 = open(0.54, 0.78)
+      const e1 = open(0.68, 0.9)
+      const e2 = e1
 
       // aft end (nozzle side) moves to +z, forward end to -z, then the propellant slides out of the case
       const grainOut = 150 * e3
@@ -301,7 +305,7 @@ const createMotion: AssemblyMotion = (spin) => {
       spin.rotation.z = -p * Math.PI * 1.2 - idle
 
       // last stage: fire it. Thrust follows the simulated curve, then it waits and fires again.
-      const lit = clamp01((x - (N - 1.3)) / 0.3)
+      const lit = clamp01((x - (N - 1.09)) / 0.09)
       burnT = lit > 0 ? burnT + dt : 0
       const cycle = burnT % 3.4
       const thrust = thrustAt(cycle - 0.2) / PEAK

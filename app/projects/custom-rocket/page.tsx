@@ -130,21 +130,15 @@ export default function RocketPage() {
             />
           </div>
           <figcaption className="mt-3 text-sm leading-relaxed text-foreground/70">
-            Liftoff on August 17. Scroll down to take the motor apart.
+            Liftoff on August 17.
           </figcaption>
         </figure>
       </div>
 
-      {/* Exploded view */}
-      <div id="assembly" className="scroll-mt-14 border-y border-foreground/15 bg-[#050505]">
-        <div className="mx-auto max-w-[1400px]">
-          <ProgressiveAssembly stages={a1Stages} assetRoot={ROCKET_ASSETS} loadViewer={loadRocket}
-            modelUrl={`${ROCKET_ASSETS}/assembly.glb`} />
-        </div>
-      </div>
-
-      <main className="mx-auto max-w-[1200px] px-4 pb-10 md:px-8">
+      <main>
+      <div className="mx-auto max-w-[1200px] px-4 pb-16 md:px-8 md:pb-24">
         <Section n="01" title="Redemption">
+          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
           <Prose>
             <p>
               Het and I started building rocket motors the summer before and didn&apos;t get very far. This time the goal was a motor that
@@ -156,6 +150,8 @@ export default function RocketPage() {
               on every production run and every test.
             </p>
           </Prose>
+          <Photo photo={photos.overview} />
+          </div>
         </Section>
 
         <Section n="02" title="Sugar motors">
@@ -432,6 +428,17 @@ export default function RocketPage() {
           </div>
         </Section>
 
+      </div>
+
+      {/* Exploded view */}
+      <div id="assembly" className="scroll-mt-14">
+        <div className="mx-auto max-w-[1400px]">
+          <ProgressiveAssembly stages={a1Stages} assetRoot={ROCKET_ASSETS} loadViewer={loadRocket}
+            modelUrl={`${ROCKET_ASSETS}/assembly.glb`} />
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1200px] px-4 md:px-8 pb-10">
         <Section n="07" title="Building the rocket">
           <Prose>
             <p>
@@ -562,6 +569,7 @@ export default function RocketPage() {
           <Label>© {new Date().getFullYear()} Henry Speiser</Label>
           <Label>Built by hand, mostly</Label>
         </footer>
+      </div>
       </main>
     </div>
   )

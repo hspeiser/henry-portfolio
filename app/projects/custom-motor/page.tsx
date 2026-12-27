@@ -125,19 +125,20 @@ export default function MotorPage() {
             />
           </div>
           <figcaption className="mt-3 text-sm leading-relaxed text-foreground/70">
-            The finished motor on the test bench. Scroll down to take it apart.
+            The finished motor on the test bench.
           </figcaption>
         </figure>
       </div>
 
+      <main>
       {/* Exploded view */}
-      <div id="assembly" className="scroll-mt-14 border-y border-foreground/15 bg-[#050505]">
+      <div id="assembly" className="scroll-mt-14">
         <div className="mx-auto max-w-[1400px]">
           <MotorAssembly stages={explodeStages} modelUrl={`${MOTOR_ASSETS}/assembly-v2.glb?finish=3`} />
         </div>
       </div>
 
-      <main className="mx-auto max-w-[1200px] px-4 pb-10 md:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 pb-10 md:px-8">
         <Section n="01" title="Why build one">
           <Prose>
             <p>
@@ -161,7 +162,10 @@ export default function MotorPage() {
           <Prose className="mb-10">
             <p>
               Fourteen magnets are on the rotor outside and twelve coils are on the stator inside. The controller drives current through
-              three phases in sequence, and the coils pull the magnets around. The drawing on the left is the actual cross section, from
+              three phases in sequence, and the coils pull the magnets around.
+            </p>
+            <p>
+              The drawing on the left is the actual cross section, from
               the file that was sent to the laser cutter. The one on the right is what the magnetic field looks like at the same moment.
 </p>
           </Prose>
@@ -559,6 +563,7 @@ export default function MotorPage() {
           <Label>© {new Date().getFullYear()} Henry Speiser</Label>
           <Label>Built by hand, mostly</Label>
         </footer>
+      </div>
       </main>
     </div>
   )

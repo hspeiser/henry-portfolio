@@ -10,8 +10,9 @@ export type Callout = {
   id: string
   pick: string // regex over part names in the GLB
   label: string
-  side: "left" | "right" | "up"
+  side: "left" | "right" | "up" | "down"
   alignMobileLeft?: boolean
+  column?: boolean // on phones, line the labels up on the right instead of above each part
   at?: "center" | "top" | "rim"
 }
 
@@ -40,52 +41,20 @@ export const explodeStages: ExplodeStage[] = [
     title: "The part that spins",
     body: "A steel can, an aluminum face plate and a steel shaft, bolted together. It slides over the stator and leaves 1.2 mm of air between the magnets and the teeth. A bigger gap loses torque and a smaller one risks the magnets rubbing.",
     callouts: [
-      { id: "r-face", pick: "^faceplate$", label: "Face plate", side: "up", at: "rim" },
+      { id: "r-face", pick: "^faceplate$", label: "Face plate", side: "down", at: "rim" },
       { id: "r-screw", pick: "^screwface", label: "Six screws into the can", side: "up", at: "top" },
       { id: "r-stator", pick: "^coil_", label: "Stator stays put", side: "left" },
     ],
   },
   {
     id: "magnets",
-    kicker: "Inside the can",
-    title: "14 magnets",
-    body: "Fourteen N42SH bar magnets, one inch long, alternating north and south. They are flat and the can is round, so each magnet sits in its own machined pocket. The steel behind them carries the field from one magnet to the next.",
+    kicker: "Inside",
+    title: "14 magnets, 12 coils",
+    body: "The magnets alternate north and south, and each one sits in its own machined pocket in the can. The stator has twelve teeth with 20 turns of wire on each, all wound by hand. With 12 slots and 14 poles the teeth never all line up with magnets at once, which keeps the cogging low.",
     callouts: [
-      { id: "m-n", pick: "^mag_\\d+_N$", label: "North faces in", side: "right" },
-      { id: "m-s", pick: "^mag_\\d+_S$", label: "South faces in", side: "left" },
+      { id: "m-mag", pick: "^mag_", label: "North red, south blue", side: "down" },
       { id: "m-can", pick: "^backiron$", label: "Back iron", side: "up", at: "rim" },
-    ],
-  },
-  {
-    id: "coils",
-    kicker: "The stator",
-    title: "12 coils, 240 turns",
-    body: "Twelve teeth with 20 turns each of 21 AWG magnet wire, all wound by hand. Four coils in series make a phase and the three phases meet in a star. With 12 slots and 14 poles the teeth never all line up with magnets at once, which keeps the cogging low.",
-    callouts: [
-      { id: "c-coil", pick: "^coil_", label: "20 turns, 21 AWG", side: "right" },
-      { id: "c-tooth", pick: "^lam_29$", label: "12 teeth", side: "left", at: "top" },
-    ],
-  },
-  {
-    id: "lams",
-    kicker: "The core",
-    title: "A stack of thin steel",
-    body: "The core is 30 steel plates, each 0.76 mm thick, laser cut and glued one on top of the next. A solid block would also carry the field, but the changing field would drive currents through it and heat it up. Thin plates that are insulated from each other keep those currents small.",
-    callouts: [
-      { id: "l-plate", pick: "^lam_[0-2]\\d$", label: "30 plates, 0.76 mm each", side: "up", at: "rim" },
-      { id: "l-clamp", pick: "^p47$", label: "Clamp ring", side: "right", at: "rim" },
-    ],
-  },
-  {
-    id: "frame",
-    kicker: "Everything else",
-    title: "What holds it together",
-    body: "An aluminum hub carries the stator on its outside and two bearings on its inside. The shaft runs through both. A small magnet on the back end of the shaft sits over the encoder board, which reads the rotor angle so the controller can time the coils.",
-    callouts: [
-      { id: "f-hub", pick: "^mount$", label: "Hub", side: "up", at: "rim" },
-      { id: "f-bearing", pick: "^bearing_", label: "Two bearings", side: "right" },
-      { id: "f-mag", pick: "^p67$", label: "Encoder magnet", side: "up" },
-      { id: "f-enc", pick: "^enc_pcb$", label: "Encoder board", side: "left" },
+      { id: "m-coil", pick: "^coil_", label: "20 turns, 21 AWG", side: "down" },
     ],
   },
   {

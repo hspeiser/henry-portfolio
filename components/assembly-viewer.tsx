@@ -198,7 +198,7 @@ export default function AssemblyViewer({
       root.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis)
       // leave room for the caption, left on desktop and bottom on phones
       if (wide) camera.setViewOffset(width, height, -width * 0.16, 0, width, height)
-      else camera.setViewOffset(width, height, 0, height * (studio && height < 700 ? 0.2 : 0.15), width, height)
+      else camera.setViewOffset(width, height, stages.some(s => s.callouts.some(c => c.column)) ? width * 0.16 : 0, height * (studio && height < 700 ? 0.2 : 0.15), width, height)
       camera.updateProjectionMatrix()
       onScroll()
       schedule()
@@ -249,6 +249,7 @@ export default function AssemblyViewer({
     let last = performance.now()
     let firstFrame = true
     let lastStage = -1
+    let columnWidth = 0
     const frame = (now: number) => {
       raf = 0
       if (!visible || !width || !height) return
@@ -343,7 +344,7 @@ export default function AssemblyViewer({
           if (c.at === "rim") v.addScaledVector(part.radial, 4)
           v.applyMatrix4(part.mesh.matrixWorld)
           const pr = projected.copy(v).project(camera)
-          let score = c.side === "left" ? -pr.x : c.side === "up" ? pr.y : pr.x
+          let score = c.side === "left" ? -pr.x : c.side === "up" ? pr.y : c.side === "down" ? -pr.y : pr.x
           if (part.name === picked[c.id]) score += 0.06
           // prefer the near side of the motor
           const depth = v.sub(look).dot(camDir)
@@ -366,7 +367,8 @@ export default function AssemblyViewer({
           // a part centred on the axis: put the dot on its outer surface, on the side the label goes
           const bb = best.mesh.geometry.boundingBox!
           const e = camera.matrixWorld.elements
-          const side = c.side === "up" ? rimA.set(e[4], e[5], e[6]) : rimA.set(e[0], e[1], e[2]).multiplyScalar(c.side === "left" ? -1 : 1)
+          const side = !wide && c.column ? rimA.set(e[0], e[1], e[2])
+            : c.side === "up" || c.side === "down" ? rimA.set(e[4], e[5], e[6]).multiplyScalar(c.side === "down" && wide ? -1 : 1) : rimA.set(e[0], e[1], e[2]).multiplyScalar(c.side === "left" ? -1 : 1)
           side.addScaledVector(axis, -side.dot(axis)).normalize()
           rimB.copy(camDir).addScaledVector(axis, -camDir.dot(axis)).normalize()
           v.addScaledVector(side.addScaledVector(rimB, 0.8).normalize(), ((bb.max.x - bb.min.x) / 2) * 0.985)
@@ -395,11 +397,17 @@ export default function AssemblyViewer({
           // Keep long tags inside the viewport as the shaft approaches an edge.
           el.dataset.w ??= String(el.querySelector("[data-text]")?.clientWidth ?? 80)
           const tw = Number(el.dataset.w)
-          const offset = c.side === "up" ? 0 : (c.side === "left" ? -tw - 52 : 52)
+          const offset = c.side === "up" || c.side === "down" ? 0 : (c.side === "left" ? -tw - 52 : 52)
           const dx = Math.max(8 - sx - offset, Math.min(0, width - sx - offset - tw - 8))
           el.style.setProperty("--dx", dx.toFixed(1) + "px")
         }
-        if (!wide) {
+        if (!wide && c.column) {
+          // phones: every label starts at the same x, with a line running back to its part
+          el.dataset.w ??= String(el.querySelector("[data-text]")?.clientWidth ?? 80)
+          columnWidth = Math.max(columnWidth, Number(el.dataset.w))
+          el.style.setProperty("--line", `${Math.max(12, width - 10 - columnWidth - sx).toFixed(1)}px`)
+        }
+        if (!wide && !c.column) {
           // phones: label sits above its dot, nudged sideways so it never leaves the screen
           el.dataset.w ??= String(el.querySelector("[data-text]")?.clientWidth ?? 80)
           const half = Number(el.dataset.w) / 2
@@ -472,7 +480,7 @@ export default function AssemblyViewer({
   }
 
   return (
-    <div ref={sectionRef} style={{ height: `${(stages.length + 1) * 95}vh` }} className="relative">
+    <div ref={sectionRef} className="relative h-full">
       <div ref={stickyRef} data-studio={studio ? "" : undefined} className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden bg-black">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
 
@@ -499,19 +507,21 @@ export default function AssemblyViewer({
                 <div
                   className={cn(
                     "absolute flex items-center",
-                    !isWide && "bottom-1 left-0 -translate-x-1/2 flex-col-reverse",
+                    !isWide && !c.column && "bottom-1 left-0 -translate-x-1/2 flex-col-reverse",
+                    !isWide && c.column && "left-0 -top-[11px]",
                     isWide && c.side === "left" && "right-1 -top-[10px] flex-row-reverse",
                     isWide && c.side === "right" && "left-1 -top-[10px]",
                     isWide && c.side === "up" && "left-0 bottom-1 flex-col-reverse items-start",
+                    isWide && c.side === "down" && "left-0 top-1 flex-col items-start",
                   )}
                 >
                   <span
-                    style={!isWide ? { height: "var(--len, 28px)" } : undefined}
-                    className={cn("bg-signal/80", !isWide ? "w-px" : c.side === "up" ? "h-7 w-px md:h-12" : "h-px w-6 md:w-12")}
+                    style={isWide ? undefined : c.column ? { width: "var(--line, 24px)" } : { height: "var(--len, 28px)" }}
+                    className={cn("bg-signal/80", !isWide ? (c.column ? "h-px" : "w-px") : c.side === "up" || c.side === "down" ? "h-7 w-px md:h-12" : "h-px w-6 md:w-12")}
                   />
                   <span
                     data-text
-                    style={!isWide || studio ? { transform: "translateX(var(--dx, 0px))" } : undefined}
+                    style={(!isWide && !c.column) || (isWide && studio) ? { transform: "translateX(var(--dx, 0px))" } : undefined}
                     className={cn(
                       mono.className,
                       "whitespace-nowrap rounded bg-background/75 px-2 py-1 text-[10px] uppercase tracking-[0.06em] text-foreground backdrop-blur md:text-[11px]",

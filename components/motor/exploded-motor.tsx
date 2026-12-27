@@ -97,9 +97,10 @@ const createMotion: AssemblyMotion = (spin) => {
     },
     dispose() { plates?.dispose() },
     update({ parts, x, p, dt, N }) {
-      // one eased 0..1 per explode step, all folded back in the last stage
+      // rotor off, then the can and the coils open together, then it all folds back.
+      // e4 and e5 (plate fan, hub and encoder) are not part of the short version.
       const back = ease(clamp01((x - (N - 2)) / 0.75))
-      const e = [1, 2, 3, 4, 5].map((i) => ease(clamp01((x - (i - 1)) / 0.7)) * (1 - back))
+      const e = [1, 2, 2, Infinity, Infinity].map((i) => ease(clamp01((x - (i - 1)) / 0.7)) * (1 - back))
       const [e1, e2, e3, e4, e5] = e
 
       const f4 = e4 * (1 - e5) // the plate fan closes again for the last stage

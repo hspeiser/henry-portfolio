@@ -1,16 +1,16 @@
 .studio {
   position: relative;
   color: var(--foreground);
-  background: #050505;
 }
 .studio [data-studio], .preview {
   position: sticky;
   top: 3.5rem;
   height: calc(100svh - 3.5rem);
   overflow: hidden;
-  background: radial-gradient(ellipse at 66% 50%, #161819 0%, #050505 68%);
+  /* the glow ends inside the box on every side, so the page colour carries on past it */
+  background: radial-gradient(34% 48% at 66% 50%, #1a1c1d, #161818 30%, #101110 65%, var(--background)) var(--background);
 }
-.preview img, .preview canvas {
+.preview img {
   position: absolute;
   left: 66%;
   top: 50%;
@@ -30,9 +30,9 @@
 }
 @media (max-aspect-ratio: 21/20) {
   .studio [data-studio], .preview {
-    background: radial-gradient(ellipse at 50% 32%, #161819, #050505 68%);
+    background: radial-gradient(70% 32% at 50% 33%, #1a1c1d, #161818 30%, #101110 65%, var(--background)) var(--background);
   }
-  .preview img, .preview canvas { left: 50%; top: 34%; width: 100%; height: 60%; }
+  .preview img { left: 50%; top: 35%; width: 100%; height: 60%; }
   .caption {
     inset: auto 1rem 1rem;
     transform: none;
@@ -49,5 +49,3 @@
   .studio [data-studio] p, .caption p { font-size: 0.8125rem; line-height: 1.4; margin-top: 0.5rem; }
   .caption { padding: 0.85rem; }
 }
-
-.preview canvas:not([data-drawn]), .preview canvas[data-drawn] + img { visibility: hidden; }

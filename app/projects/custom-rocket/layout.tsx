@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import type React from "react"
+import { ProjectJsonLd } from "@/lib/site"
 
 const title = "Supersonic Rocket · Henry Speiser"
 const description =
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 }
 
 export default function RocketLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return <><ProjectJsonLd slug="custom-rocket" />{children}</>
 }

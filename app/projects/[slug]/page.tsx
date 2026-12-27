@@ -73,7 +73,6 @@ export default function ProjectPage({ params }: { params: Promise<{ slug: string
       description: "Opening demo in a new tab...",
       duration: 3000,
     })
-    window.open(url, "_blank")
   }
 
   // Handle GitHub click with analytics
@@ -159,10 +158,16 @@ export default function ProjectPage({ params }: { params: Promise<{ slug: string
           {(project.demoUrl || project.githubUrl || project.paperUrl) && (
             <div className="mt-7 flex flex-wrap gap-3">
               {project.demoUrl && (
-                <button type="button" className={pillPrimary} onClick={() => handleDemoClick(project.demoUrl!)}>
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={pillPrimary}
+                  onClick={() => handleDemoClick(project.demoUrl!)}
+                >
                   <ExternalLink className="h-4 w-4" />
                   Live Demo
-                </button>
+                </a>
               )}
               {project.githubUrl && (
                 <a
