@@ -6,11 +6,11 @@ import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import PostHogInit from "@/components/posthog-init"
 import { sans } from "@/components/notebook"
-import { PersonJsonLd, siteDescription } from "@/lib/site"
+import { PersonJsonLd, siteDescription, siteUrl } from "@/lib/site"
 
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.henryspeiser.com"),
+  metadataBase: new URL(siteUrl),
   title: "Henry Speiser",
   description: siteDescription,
   alternates: { canonical: "./" },
@@ -28,12 +28,12 @@ export const metadata: Metadata = {
     "Embedded Systems",
     "3D Printing",
   ],
-  authors: [{ name: "Henry Speiser", url: "https://henryspeiser.com" }],
+  authors: [{ name: "Henry Speiser", url: siteUrl }],
   creator: "Henry Speiser",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://henryspeiser.com",
+    url: siteUrl,
     title: "Henry Speiser",
     description: siteDescription,
     siteName: "Henry Speiser Portfolio",

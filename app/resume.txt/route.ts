@@ -1,6 +1,6 @@
 import { siteUrl } from "@/lib/site"
 
-export const revalidate = 60
+export const dynamic = "force-dynamic"
 
 // The LaTeX that resume.pdf is built from, turned into plain text so it can be read without a PDF parser.
 function toText(tex: string) {
@@ -32,10 +32,19 @@ function toText(tex: string) {
 }
 
 export async function GET() {
-  const response = await fetch("https://raw.githubusercontent.com/hspeiser/resume/main/resume.tex", { next: { revalidate: 60 } }).catch(() => null)
+  const response = await fetch("https://raw.githubusercontent.com/hspeiser/resume/main/resume.tex", { cache: "no-store" }).catch(() => null)
   const text = response?.ok ? toText(await response.text()) : null
   // A stray command means the LaTeX changed shape, so send people to the PDF instead of a garbled resume.
-  if (!text || /\\[a-zA-Z]/.test(text)) return Response.redirect(`${siteUrl}/resume`, 307)
+  // Never cached, so one failed fetch can't stick around.
+  if (!text || /\\[a-zA-Z]/.test(text)) {
+    return new Response(null, { status: 307, headers: { Location: `${siteUrl}/resume`, "Cache-Control": "no-store" } })
+  }
   const head = `# Henry Speiser\n\nGitHub: https://github.com/hspeiser\nLinkedIn: https://www.linkedin.com/in/henryspeiser/\nContact: ${siteUrl}/#contact`
-  return new Response(`${head}\n\n${text}\n`, { headers: { "Content-Type": "text/plain; charset=utf-8" } })
+  return new Response(`${head}\n\n${text}\n`, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      // Same as the PDF: the CDN holds it for a minute so a new push shows up fast
+      "Cache-Control": "public, max-age=0, must-revalidate, s-maxage=60",
+    },
+  })
 }
