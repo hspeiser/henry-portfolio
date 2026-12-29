@@ -6,7 +6,7 @@ import Link from "next/link"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { projects } from "@/lib/projects"
 import { HOME, Label, NotebookHeader, mono, splitTitle } from "@/components/notebook"
-import { MOTOR_ASSETS, MOTOR_SLUG, comparison, explodeStages, lessons, photos, specs, type MotorPhoto } from "@/lib/motor"
+import { MOTOR_ASSETS, MOTOR_SLUG, comparison, explodeStages, lessons, parts, photos, specs, type MotorPhoto } from "@/lib/motor"
 import data from "@/lib/motor-data.json"
 import { trackEvent } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
@@ -239,10 +239,21 @@ export default function MotorPage() {
         <Section n="04" title="Making the parts">
           <Prose>
             <p>
-              The hub, shaft, face plate and rotor can were machined. The stator plates were laser cut from sheet steel. I did the rest by
-              hand.
+              The hub, shaft and rotor can were CNC machined, with the tightest tolerance at ±0.05 mm. The face plate and stator plates were
+              cut from sheet. I did the rest by hand.
 </p>
           </Prose>
+          <dl className="mt-10 grid grid-cols-2 gap-x-5 sm:gap-x-10 lg:grid-cols-5">
+            {parts.map((part) => (
+              <div key={part.name} className="border-t border-foreground/15 py-3">
+                <dt>
+                  <Label>{part.name}</Label>
+                </dt>
+                <dd className={cn(mono.className, "mt-1 text-[13px] text-foreground/90")}>{part.material}</dd>
+                <dd className="mt-1 text-sm text-foreground/60">{part.detail}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="mt-10 grid gap-6 md:grid-cols-[7fr_5fr] md:gap-8">
             <AnnotatedPhoto photo={photos.partsFlatlay} />
             <div className="space-y-6 md:space-y-8">

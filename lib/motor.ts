@@ -266,6 +266,15 @@ export const lessons: { title: string; body: string }[] = [
 ]
 
 // Measured on the bench unless it says otherwise. Currents are peak phase amps.
+// from the machining and sheet cutting orders
+export const parts: { name: string; material: string; detail: string }[] = [
+  { name: "Rotor can", material: "Q235 steel", detail: "CNC machined, blackened" },
+  { name: "Shaft", material: "304 stainless", detail: "CNC machined, passivated" },
+  { name: "Hub", material: "6061 aluminum", detail: "CNC machined, no finish" },
+  { name: "Face plate", material: "6061-T6 aluminum", detail: "Cut from 4.7 mm sheet" },
+  { name: "Stator plates", material: "A36/1008 mild steel", detail: "Laser cut from 0.76 mm sheet" },
+]
+
 export const specs: { label: string; value: string }[] = [
   { label: "Layout", value: "12 slot, 14 pole outrunner" },
   { label: "Size", value: "82 mm across, 23 mm stack" },
