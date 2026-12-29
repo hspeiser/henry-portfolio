@@ -37,6 +37,7 @@ function niceTicks(min: number, max: number, count: number) {
   return ticks
 }
 
+// The wrapper needs contain:inline-size, or the fixed width svg stops its grid column from shrinking on rotate or resize.
 export function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null)
   const [width, setWidth] = useState(0)
@@ -92,7 +93,7 @@ export function LineChart({
   const yt = niceTicks(y0, y1, 5)
 
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className="w-full [contain:inline-size]">
       {width > 0 && (
         <svg width={width} height={h} className={cn(mono.className, "block overflow-visible")} role="img">
           {bands?.map((b, i) => (
@@ -206,7 +207,7 @@ export function BarChart({
   const bw = iw / bars.length
   const sy = (v: number) => m.t + ih - (v / max) * ih
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className="w-full [contain:inline-size]">
       {width > 0 && (
         <svg width={width} height={height} className={cn(mono.className, "block overflow-visible")} role="img">
           {niceTicks(0, max, 4).map((t) => (

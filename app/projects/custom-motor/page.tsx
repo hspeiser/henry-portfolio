@@ -6,16 +6,17 @@ import Link from "next/link"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { projects } from "@/lib/projects"
 import { HOME, Label, NotebookHeader, mono, splitTitle } from "@/components/notebook"
-import { MOTOR_ASSETS, MOTOR_SLUG, comparison, explodeStages, lessons, photos, specs } from "@/lib/motor"
+import { MOTOR_ASSETS, MOTOR_SLUG, comparison, explodeStages, lessons, photos, specs, type MotorPhoto } from "@/lib/motor"
 import data from "@/lib/motor-data.json"
 import { trackEvent } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 import AnnotatedPhoto from "@/components/motor/annotated-photo"
-import HowItWorks, { SlotCompare } from "@/components/motor/cross-section"
+import HowItWorks from "@/components/motor/cross-section"
+import SlotExplorer, { CornerFillet } from "@/components/motor/slot-explorer"
 import TelemetryVideo from "@/components/motor/telemetry-video"
 import BurstVideo from "@/components/motor/burst-video"
 import AutoVideo from "@/components/motor/auto-video"
-import { BarChart, INK, LineChart } from "@/components/motor/charts"
+import { INK, LineChart } from "@/components/motor/charts"
 
 
 const LAMBDA_SIM = 0.015557 // Wb, FEMM
@@ -38,6 +39,19 @@ function Prose({ children, className }: { children: React.ReactNode; className?:
   return (
     <div className={cn("max-w-[680px] space-y-5 text-base leading-relaxed text-foreground/80 sm:text-lg [&_strong]:font-medium [&_strong]:text-foreground", className)}>
       {children}
+    </div>
+  )
+}
+
+// Photos side by side, each as wide as its shape needs so they all come out the same height.
+function PhotoRow({ items, className }: { items: MotorPhoto[]; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-6 md:flex-row md:gap-8", className)}>
+      {items.map((p) => (
+        <div key={p.file} className="min-w-0 md:basis-0" style={{ flexGrow: p.w / p.h }}>
+          <AnnotatedPhoto photo={p} />
+        </div>
+      ))}
     </div>
   )
 }
@@ -159,60 +173,66 @@ export default function MotorPage() {
         </Section>
 
         <Section n="02" title="How it works">
-          <Prose className="mb-10">
-            <p>
-              Fourteen magnets are on the rotor outside and twelve coils are on the stator inside. The controller drives current through
-              three phases in sequence, and the coils pull the magnets around.
-            </p>
-            <p>
-              The drawing on the left is the actual cross section, from
-              the file that was sent to the laser cutter. The one on the right is what the magnetic field looks like at the same moment.
-</p>
-          </Prose>
+          <div className="mb-12 grid items-center gap-8 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:gap-12">
+            <Prose>
+              <p>
+                Fourteen magnets are on the rotor outside and twelve coils are on the stator inside. The controller drives current through
+                three phases in sequence, and the coils pull the magnets around.
+              </p>
+              <p>
+                Take the cover off, look straight in from the front, and you get the first view below. The second one is the magnetic
+                field in the same motor at the same moment, sliced through the middle.
+              </p>
+            </Prose>
+            <figure className="mx-auto w-full max-w-[340px] md:max-w-none">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${MOTOR_ASSETS}/cover-off.webp`}
+                alt="CAD model of the motor with its front cover and shaft pulled out, showing the coils and magnets inside"
+                width={960}
+                height={830}
+                loading="lazy"
+                className="h-auto w-full"
+              />
+              <figcaption className="mt-3 text-sm leading-relaxed text-foreground/70">The motor with its cover and shaft pulled out.</figcaption>
+            </figure>
+          </div>
           <HowItWorks />
         </Section>
 
         <Section n="03" title="Designing it in simulation">
           <Prose>
             <p>
-              Before cutting anything I simulated the design in FEMM, a free 2D magnetics solver. I ran a few thousand solves to compare
-              tooth widths, slot openings, air gaps and magnet sizes. That was slow on the CPU, so I moved the solve onto a GPU, which ran
-              a batch about 27 times faster. The field picture above is one of those solves.
-</p>
+              My original design fit 23 turns of wire on each tooth, but only packed the way a machine packs them. At the spacing I can wind by
+              hand, <strong>it would have held 16.</strong>
+            </p>
             <p>
-              The first design fit 23 turns in each slot, but only with the wires packed the way a machine packs them. Wound as loosely as
-              I can wind by hand, <strong>it would have held 14.</strong>
-</p>
-            <p>
-              So I simulated 70 tooth shapes to find one with more room for wire that didn&apos;t lose torque. The one I picked has thinner
-              teeth and a thinner back. I 3D printed it and wound it before cutting any steel, and I got 20 turns on. That is about 12
-              percent more torque for the same heat.
-</p>
+              Thinner steel leaves more room for wire, but it also carries less of the magnetic field. To find the best balance I simulated 64
+              tooth shapes in FEMM, a free 2D magnetics solver. It was slow on the CPU, so I moved the solver onto a GPU, which ran a batch
+              about 27 times faster.
+            </p>
           </Prose>
-          <div className="mt-10">
-            <SlotCompare />
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground/70">
-              One slot between two teeth, before and after. Each circle is one turn of wire, drawn at the spacing I can wind by hand. The
-              dashed line on the right is the first design&apos;s outline. Thinner teeth and a thinner back left room for six more turns.
+          <div className="mt-10 md:mt-14">
+            <SlotExplorer />
+            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-foreground/70">
+              The drawing is one slot with a tooth on each side, so it holds one side of two coils. Each circle is a turn of wire. Every dot
+              is a shape I simulated, and you can move over them to see each one.
             </p>
           </div>
-          <Prose className="mt-12">
+          <Prose className="mt-12 md:mt-16">
             <p>
-              I also added a 0.5 mm fillet on the inside corner under each tooth tip to match the other corners. It doesn&apos;t take any
-              winding space, and the simulated cogging dropped to about a third.
-</p>
+              The one I picked has thinner teeth and a thinner back, and makes about 12 percent more torque for the same heat. I 3D printed it
+              and wound it before cutting any steel, and I got <strong>20 turns</strong> on.
+            </p>
           </Prose>
-          <div className="mt-8 max-w-[680px]">
-            <Figure title="Simulated cogging torque" takeaway="A 0.5 mm fillet cut the simulated cogging to about a third.">
-              <BarChart
-                yLabel="mN·m"
-                highlight={["Rounded"]}
-                bars={[
-                  { label: "Sharp corner", value: 22.7 },
-                  { label: "Rounded", value: 8.7, note: "R 0.5 mm" },
-                ]}
-              />
-            </Figure>
+          <Prose className="mt-16 md:mt-20">
+            <p>
+              <strong>I also rounded one corner.</strong> Cogging is the bumpy feeling when you turn the motor by hand. Adding a 0.5 mm fillet
+              under each tooth tip cut it to about a third in simulation, and it doesn&apos;t take any room from the wire.
+            </p>
+          </Prose>
+          <div className="mt-8">
+            <CornerFillet />
           </div>
         </Section>
 
@@ -223,7 +243,7 @@ export default function MotorPage() {
               hand.
 </p>
           </Prose>
-          <div className="mt-10 grid gap-6 md:grid-cols-[5fr_7fr] md:gap-8">
+          <div className="mt-10 grid gap-6 md:grid-cols-[7fr_5fr] md:gap-8">
             <AnnotatedPhoto photo={photos.partsFlatlay} />
             <div className="space-y-6 md:space-y-8">
               <AnnotatedPhoto photo={photos.stackLoose} />
@@ -239,24 +259,16 @@ export default function MotorPage() {
               </Prose>
             </div>
           </div>
-          <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-2 md:gap-8">
-            <AnnotatedPhoto photo={photos.firstPlate} />
-            <AnnotatedPhoto photo={photos.stackClamped} />
-          </div>
+          <PhotoRow items={[photos.firstPlate, photos.stackClamped]} className="mt-6 md:mt-8" />
 
-          <div className="mt-16 grid items-start gap-6 md:mt-24 md:grid-cols-2 md:gap-8">
-            <Prose>
-              <p>
-                <strong>The magnets needed their own jig.</strong> They pull toward each other, so they won&apos;t stay in their pockets on
-                their own. A 3D printed plug holds them against the steel while the epoxy cures.
+          <Prose className="mt-16 md:mt-24">
+            <p>
+              <strong>The magnets needed their own jig.</strong> They pull toward each other, so they won&apos;t stay in their pockets on
+              their own. A 3D printed plug holds them against the steel while the epoxy cures.
 </p>
-              <p>North and south alternate all the way around.</p>
-            </Prose>
-            <AnnotatedPhoto photo={photos.magnetJig} />
-          </div>
-          <div className="mt-6 md:mt-8">
-            <AnnotatedPhoto photo={photos.rotorMagnets} className="mx-auto max-w-3xl" />
-          </div>
+            <p>North and south alternate all the way around.</p>
+          </Prose>
+          <PhotoRow items={[photos.magnetJig, photos.rotorMagnets]} className="mt-10" />
         </Section>
 
         <Section n="05" title="Insulating the stator">
@@ -267,14 +279,8 @@ export default function MotorPage() {
 </p>
             <p>So the stator has to be insulated before winding. It took me a few tries to get that right.</p>
           </Prose>
-          <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-8">
-            <AnnotatedPhoto photo={photos.deburr} />
-            <AnnotatedPhoto photo={photos.oven} />
-          </div>
-          <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-[4fr_8fr] md:gap-8">
-            <AnnotatedPhoto photo={photos.coatingTests} />
-            <AnnotatedPhoto photo={photos.statorInOven} />
-          </div>
+          <PhotoRow items={[photos.deburr, photos.oven]} className="mt-10" />
+          <PhotoRow items={[photos.coatingTests, photos.statorInOven]} className="mt-6 md:mt-8" />
           <Prose className="mt-12">
             <p>
               The first coat of varnish wasn&apos;t thick enough, so I had to recoat it multiple times. I also learned that varnish
@@ -282,10 +288,7 @@ export default function MotorPage() {
               at protecting the wire from the corners.
 </p>
           </Prose>
-          <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-8">
-            <AnnotatedPhoto photo={photos.coatedStator} />
-            <AnnotatedPhoto photo={photos.blackTape} />
-          </div>
+          <PhotoRow items={[photos.coatedStator, photos.blackTape]} className="mt-10" />
         </Section>
 
         <Section n="06" title="Winding">
@@ -307,10 +310,7 @@ export default function MotorPage() {
 </p>
             </Prose>
           </div>
-          <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-2 md:gap-8">
-            <AnnotatedPhoto photo={photos.continuity} />
-            <AnnotatedPhoto photo={photos.wound} />
-          </div>
+          <PhotoRow items={[photos.continuity, photos.wound]} className="mt-6 md:mt-8" />
           <div className="mt-16 grid items-center gap-6 md:mt-24 md:grid-cols-[4fr_8fr] md:gap-10">
             <AutoVideo file="first-assembly" label="Sliding the rotor over the stator for the first time" className="aspect-[9/16]" />
             <Prose>

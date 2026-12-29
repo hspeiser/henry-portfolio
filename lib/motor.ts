@@ -81,16 +81,16 @@ export type MotorPhoto = {
 export const photos: Record<string, MotorPhoto> = {
   partsFlatlay: {
     file: "parts-flatlay",
-    w: 1433,
-    h: 2000,
+    w: 2000,
+    h: 1434,
     alt: "Machined motor parts laid out on a marble table",
     caption: "The machined parts the day they showed up.",
     notes: [
-      { x: 0.45, y: 0.17, lx: 0.04, ly: 0.07, label: "Hub with a bearing pressed in" },
-      { x: 0.71, y: 0.24, lx: 0.96, ly: 0.12, label: "A few loose plates" },
-      { x: 0.4, y: 0.36, lx: 0.04, ly: 0.42, label: "Shaft" },
-      { x: 0.7, y: 0.53, lx: 0.96, ly: 0.62, label: "Face plate" },
-      { x: 0.38, y: 0.74, lx: 0.04, ly: 0.92, label: "Rotor can, 14 pockets inside" },
+      { x: 0.15, y: 0.57, lx: 0.04, ly: 0.9, label: "Hub with a bearing pressed in" },
+      { x: 0.29, y: 0.225, lx: 0.04, ly: 0.08, label: "A few loose plates" },
+      { x: 0.33, y: 0.51, lx: 0.38, ly: 0.78, label: "Shaft" },
+      { x: 0.415, y: 0.29, lx: 0.42, ly: 0.08, label: "Face plate" },
+      { x: 0.75, y: 0.37, lx: 0.96, ly: 0.2, label: "Rotor can, 14 pockets inside" },
     ],
   },
   stackLoose: {
@@ -109,7 +109,7 @@ export const photos: Record<string, MotorPhoto> = {
     notes: [
       { x: 0.37, y: 0.45, lx: 0.96, ly: 0.64, label: "3D printed gluing jig" },
       { x: 0.28, y: 0.32, lx: 0.04, ly: 0.08, label: "PTFE tape so the epoxy doesn't stick to the jig" },
-      { x: 0.5, y: 0.6, lx: 0.96, ly: 0.78, label: "First plate" },
+      { x: 0.425, y: 0.6, lx: 0.96, ly: 0.78, label: "First plate" },
     ],
   },
   stackClamped: {
@@ -224,7 +224,7 @@ export const photos: Record<string, MotorPhoto> = {
   wound: {
     file: "wound",
     w: 2000,
-    h: 1733,
+    h: 1814,
     alt: "Finished wound stator on a workbench",
     caption: "All twelve teeth wound with no shorts. It took around nine hours.",
   },
