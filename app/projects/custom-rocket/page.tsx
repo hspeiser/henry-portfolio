@@ -136,7 +136,15 @@ export default function RocketPage() {
       </div>
 
       <main>
-      <div className="mx-auto max-w-[1200px] px-4 pb-16 md:px-8 md:pb-24">
+      {/* Exploded view */}
+      <div id="assembly" className="scroll-mt-14">
+        <div className="mx-auto max-w-[1400px]">
+          <ProgressiveAssembly stages={a1Stages} assetRoot={ROCKET_ASSETS} loadViewer={loadRocket}
+            modelUrl={`${ROCKET_ASSETS}/assembly.glb`} />
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1200px] px-4 pb-10 md:px-8">
         <Section n="01" title="Redemption">
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
           <Prose>
@@ -428,17 +436,6 @@ export default function RocketPage() {
           </div>
         </Section>
 
-      </div>
-
-      {/* Exploded view */}
-      <div id="assembly" className="scroll-mt-14">
-        <div className="mx-auto max-w-[1400px]">
-          <ProgressiveAssembly stages={a1Stages} assetRoot={ROCKET_ASSETS} loadViewer={loadRocket}
-            modelUrl={`${ROCKET_ASSETS}/assembly.glb`} />
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-[1200px] px-4 md:px-8 pb-10">
         <Section n="07" title="Building the rocket">
           <Prose>
             <p>

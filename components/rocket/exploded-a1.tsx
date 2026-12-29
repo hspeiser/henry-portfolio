@@ -262,12 +262,11 @@ const createMotion: AssemblyMotion = (spin) => {
       spin.add(mesh)
     },
     update({ parts, x, p, dt, N, now, pixelsPerUnit }) {
-      // starts fully apart, then goes together in order: propellant into the liner, liner into
-      // the case, then both ends. It is closed by x = 0.9 and fires after that.
-      const open = (from: number, to: number) => 1 - ease(clamp01((x - from) / (to - from)))
-      const e4 = open(0.46, 0.66)
-      const e3 = open(0.54, 0.78)
-      const e1 = open(0.68, 0.9)
+      // Same timing as the motor page. Each stage moves for the first 70 percent and holds for the rest.
+      // The ends come off, the liner and propellant slide out, then it all folds back and fires.
+      const back = ease(clamp01((x - (N - 2)) / 0.75))
+      const [e1, e3] = [1, 2].map((i) => ease(clamp01((x - (i - 1)) / 0.7)) * (1 - back))
+      const e4 = e3
       const e2 = e1
 
       // aft end (nozzle side) moves to +z, forward end to -z, then the propellant slides out of the case
@@ -302,7 +301,7 @@ const createMotion: AssemblyMotion = (spin) => {
 
       // slow idle turn plus a turn with scroll
       idle += dt * 0.12
-      spin.rotation.z = -p * Math.PI * 1.2 - idle
+      spin.rotation.z = -p * Math.PI * 1.6 - idle
 
       // last stage: fire it. Thrust follows the simulated curve, then it waits and fires again.
       const lit = clamp01((x - (N - 1.09)) / 0.09)
@@ -341,7 +340,8 @@ const createMotion: AssemblyMotion = (spin) => {
 
       // frame whatever length the stack currently is
       const mid = (zMin + zMax) / 2
-      const len = zMax - zMin
+      // don't zoom all the way in on the closed motor, since the camera has to back up again for the flame
+      const len = Math.max(zMax - zMin, 220)
       const across = 50
       return { mid, len, across }
     },

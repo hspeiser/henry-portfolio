@@ -8,18 +8,35 @@ export const ROCKET_SLUG = "custom-rocket"
 
 export const a1Stages: ExplodeStage[] = [
   {
-    id: "apart",
-    kicker: "Taken apart",
+    id: "whole",
+    kicker: "Keep scrolling",
     title: "The A1 motor",
-    body: "76 grams of APCP sit inside a phenolic liner, which keeps the heat off the aluminum case just long enough for the burn to finish. The nozzle seals one end and the back cap seals the other. Nothing is glued. Snap rings hold it all in, so the case can be cleaned out and used again.",
+    body: "An aluminum tube 1.5 inches across with a nozzle on one end and a cap on the other. Nothing is glued. Everything is held in by snap rings, so the case can be cleaned out and used again.",
     callouts: [
-      { id: "a-cap", column: true, pick: "^bulkhead", label: "Back cap and O-ring", side: "up", at: "rim" },
-      { id: "a-case", column: true, pick: "^casing", label: "Aluminum case", side: "down", at: "rim" },
-      { id: "a-ext", column: true, pick: "^snapring_ext", label: "External snap ring", side: "up", at: "rim" },
-      { id: "a-liner", column: true, pick: "^liner", label: "Phenolic liner", side: "down", at: "rim" },
-      { id: "a-grain", column: true, pick: "^grain", label: "APCP grain", side: "up", at: "rim" },
-      { id: "a-nozzle", column: true, pick: "^nozzle", label: "Nozzle and O-ring", side: "down", at: "rim" },
-      { id: "a-ring", column: true, pick: "^snapring_int_2", label: "Internal snap ring", side: "up", at: "rim" },
+      { id: "w-case", column: true, pick: "^casing", label: "Aluminum case", side: "up", at: "rim" },
+      { id: "w-nozzle", column: true, pick: "^nozzle", label: "Nozzle", side: "right" },
+    ],
+  },
+  {
+    id: "ends",
+    kicker: "Ends off",
+    title: "Nozzle and back cap",
+    body: "The nozzle seals one end and the back cap seals the other. Each one has an O-ring in a groove and an internal snap ring behind it. Our nozzle ended up 3D printed in steel, because the aluminum ones melted.",
+    callouts: [
+      { id: "n-cap", column: true, pick: "^bulkhead", label: "Back cap and O-ring", side: "up", at: "rim" },
+      { id: "n-nozzle", column: true, pick: "^nozzle", label: "Nozzle and O-ring", side: "down", at: "rim" },
+      { id: "n-ring", column: true, pick: "^snapring_int_2", label: "Internal snap ring", side: "up", at: "rim" },
+    ],
+  },
+  {
+    id: "inside",
+    kicker: "Inside",
+    title: "76 grams of APCP",
+    body: "The propellant sits inside a phenolic liner, which keeps the heat off the aluminum case just long enough for the burn to finish. The hole down the middle lets it burn from the inside out.",
+    callouts: [
+      { id: "g-case", column: true, pick: "^casing", label: "Aluminum case", side: "down", at: "rim" },
+      { id: "g-liner", column: true, pick: "^liner", label: "Phenolic liner", side: "up", at: "rim" },
+      { id: "g-grain", column: true, pick: "^grain", label: "APCP grain", side: "down", at: "rim" },
     ],
   },
   {

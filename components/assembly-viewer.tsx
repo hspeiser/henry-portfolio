@@ -254,15 +254,8 @@ export default function AssemblyViewer({
       raf = 0
       if (!visible || !width || !height) return
       const elapsed = (now - last) / 1000
-      // Limit the barely perceptible idle drift, keep active scrolling responsive.
-      const idle = studio && !firstFrame && Math.abs(p - target) < 0.0001 && p * N < N - 1.35
-      if (idle && elapsed < 1 / 26) {
-        schedule()
-        return
-      }
-      // Only score moving frames. Ignore intentional idle throttling, tab
-      // restores and startup compilation. Downshift once to avoid oscillation.
-      if (studio && quality === 1 && !firstFrame && !idle && elapsed < 0.25) {
+      // Ignore tab restores and startup compilation. Downshift once to avoid oscillation.
+      if (studio && quality === 1 && !firstFrame && elapsed < 0.25) {
         if (elapsed > 0.034) slowFrames++
         if (++samples === 30) {
           if (slowFrames >= 18) {
@@ -524,7 +517,8 @@ export default function AssemblyViewer({
                     style={(!isWide && !c.column) || (isWide && studio) ? { transform: "translateX(var(--dx, 0px))" } : undefined}
                     className={cn(
                       mono.className,
-                      "whitespace-nowrap rounded bg-background/75 px-2 py-1 text-[10px] uppercase tracking-[0.06em] text-foreground backdrop-blur md:text-[11px]",
+                      // no backdrop blur here, it would be redone for every label on every frame
+                      "whitespace-nowrap rounded bg-background/85 px-2 py-1 text-[10px] uppercase tracking-[0.06em] text-foreground md:text-[11px]",
                     )}
                   >
                     {c.label}
@@ -554,7 +548,7 @@ export default function AssemblyViewer({
                 )}
                 aria-hidden={i !== stage}
               >
-                <div className={cn(!isWide && "rounded-2xl bg-background/80 p-4 backdrop-blur")}>
+                <div className={cn(!isWide && "rounded-2xl bg-background/90 p-4")}>
                   <div className={cn(mono.className, "flex items-baseline gap-3 text-[11px] uppercase tracking-[0.08em]")}>
                     <span className="text-signal">
                       {String(i + 1).padStart(2, "0")} / {String(stages.length).padStart(2, "0")}
