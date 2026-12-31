@@ -588,8 +588,8 @@ export default function MotorPage() {
         <Section n="10" title="Motors are instruments too!">
           <Prose>
             <p>
-              Wiggling the current at 440 Hz makes the motor hum an A, so I wrote a player for it.
-              Jingle Bells peaked at 9.8 amps and warmed the winding by about 6{"\u00a0"}°C.
+              If I push the current back and forth 440 times a second, the motor shakes at that speed and you hear an A.
+              Changing the speed changes the note, so I wrote a program that plays songs on it. It can play more than one note at once.
             </p>
           </Prose>
           <div className="mt-10">

@@ -15,7 +15,7 @@ import { Label, mono } from "@/components/notebook"
 // song.bin holds the spectrum of that sound (one byte per band, 60 to 5000 Hz, -110 to -20 dB)
 // followed by the waveform at 8 kHz. Working from a file means it also runs while muted.
 
-const notes = song.notes as [number, number, number, number][] // start s, length s, MIDI note, measured amps
+const notes = song.notes as [number, number, number[], number][] // start s, length s, MIDI notes (top first), measured amps
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 const name = (m: number) => NAMES[m % 12] + (Math.floor(m / 12) - 1)
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12)
@@ -45,11 +45,11 @@ function setup(c: HTMLCanvasElement) {
   return { g, w, h }
 }
 
-function drawKeys(c: HTMLCanvasElement, on?: number) {
+function drawKeys(c: HTMLCanvasElement, on: number[]) {
   const { g, w, h } = setup(c)
   const k = w / 15
   const key = (m: number, x: number, W: number, H: number, colour: string) => {
-    g.fillStyle = m === on ? TOLD : colour
+    g.fillStyle = on.includes(m) ? TOLD : colour
     g.beginPath()
     g.roundRect(x + 1, 0, W - 2, H - 1, [0, 0, 4, 4])
     g.fill()
@@ -62,7 +62,7 @@ function drawKeys(c: HTMLCanvasElement, on?: number) {
   for (let o = 0; o < 2; o++) for (const [semi, x] of BLACK) key(BASE + 12 * o + semi, (o * 7 + x) * k, k * 0.7, h * 0.6, "#0c0c0b")
 }
 
-function drawSpectrum(c: HTMLCanvasElement, t: number, spec?: Uint8Array, on?: number) {
+function drawSpectrum(c: HTMLCanvasElement, t: number, spec: Uint8Array | undefined, on: number[]) {
   const { g, w, h } = setup(c)
   const X = (f: number) => (w * Math.log(f / 60)) / Math.log(5000 / 60)
   for (const f of [100, 200, 400, 800, 1600, 3200]) {
@@ -74,12 +74,12 @@ function drawSpectrum(c: HTMLCanvasElement, t: number, spec?: Uint8Array, on?: n
     g.fillStyle = INK.axis
     g.fillText(w < 420 ? String(f) : `${f} Hz`, X(f), h - 5)
   }
-  if (on != null) {
+  for (const m of on) {
     g.strokeStyle = TOLD
     g.lineWidth = 2
     g.beginPath()
-    g.moveTo(X(hz(on)), 0)
-    g.lineTo(X(hz(on)), h - 18)
+    g.moveTo(X(hz(m)), 0)
+    g.lineTo(X(hz(m)), h - 18)
     g.stroke()
   }
   if (!spec) return
@@ -118,9 +118,9 @@ function drawRoll(c: HTMLCanvasElement, t: number) {
   const { g, w, h } = setup(c)
   const lo = 58
   const row = h / 15
-  for (const [a, d, m] of notes) {
+  for (const [a, d, chord] of notes) {
     g.fillStyle = t >= a && t < a + d ? TOLD : a < t ? "rgba(241,240,236,0.22)" : "rgba(241,240,236,0.6)"
-    g.fillRect((a / song.seconds) * w, h - (m - lo + 1) * row, Math.max(1.5, (d / song.seconds) * w - 1), row - 1)
+    for (const m of chord) g.fillRect((a / song.seconds) * w, h - (m - lo + 1) * row, Math.max(1.5, (d / song.seconds) * w - 1), row - 1)
   }
   g.fillStyle = HEARD
   g.fillRect((t / song.seconds) * w, 0, 1.5, h)
@@ -150,11 +150,12 @@ export default function MotorSong() {
     const draw = () => {
       const t = v.currentTime
       const n = noteAt(t)
-      drawKeys(keys.current!, n?.[2])
-      drawSpectrum(spec.current!, t, spectrum, n?.[2])
+      const on = n?.[2] ?? []
+      drawKeys(keys.current!, on)
+      drawSpectrum(spec.current!, t, spectrum, on)
       drawWave(wave.current!, t, sound)
       drawRoll(roll.current!, t)
-      noteText.current!.textContent = n ? `${name(n[2])}  ${hz(n[2]).toFixed(0)} Hz` : ""
+      noteText.current!.textContent = on.map(name).join(" + ")
       amps.current!.textContent = n ? `${n[3].toFixed(1)} A` : ""
     }
     const stopWatching = watchVideoTime(v, draw)
@@ -240,13 +241,13 @@ export default function MotorSong() {
           <div className="flex min-w-0 flex-col gap-4 md:gap-5">
             <div>
               <div className="mb-2 flex items-baseline justify-between gap-3">
-                <Label>Note it was told to play</Label>
-                <span className={cn(reading, "flex gap-3")} style={{ color: TOLD }}>
+                <Label>Notes it was told to play</Label>
+                <span className={cn(reading, "flex shrink-0 gap-3 whitespace-nowrap")} style={{ color: TOLD }}>
                   <span ref={noteText} />
                   <span ref={amps} />
                 </span>
               </div>
-              <canvas ref={keys} className="block h-[84px] w-full md:h-[124px]" role="img" aria-label="Piano keyboard lighting up the note being played" />
+              <canvas ref={keys} className="block h-[84px] w-full md:h-[124px]" role="img" aria-label="Piano keyboard lighting up the notes being played" />
             </div>
             <div>
               <Label className="mb-1 block">What the microphone heard</Label>
