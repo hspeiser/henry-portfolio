@@ -228,6 +228,20 @@ export const photos: Record<string, MotorPhoto> = {
     alt: "Finished wound stator on a workbench",
     caption: "All twelve teeth wound with no shorts. It took around nine hours.",
   },
+  torqueArm: {
+    file: "torque-arm",
+    w: 1000,
+    h: 510,
+    alt: "Green arm bolted to the motor's shaft with its tip resting on a kitchen scale",
+    caption: "The torque test. The motor pushes the 200 mm arm down on the scale.",
+  },
+  torqueScale: {
+    file: "torque-scale",
+    w: 1280,
+    h: 720,
+    alt: "A kitchen scale with a lit blue display, seen from a webcam",
+    caption: "What the webcam saw during the torque test.",
+  },
   bench: {
     file: "bench",
     w: 2000,
@@ -245,12 +259,12 @@ export const photos: Record<string, MotorPhoto> = {
 
 // Simulation against the bench. Sim values are the FEMM run of the profile that got cut.
 export const comparison: { what: string; sim: string; real: string; delta: string; note: string }[] = [
-  { what: "Torque per amp", sim: "0.165 N·m/A", real: "0.145 N·m/A", delta: "−12%", note: "Peak phase amps. Follows directly from the flux." },
+  { what: "Torque per amp", sim: "0.165 N·m/A", real: "0.141 N·m/A", delta: "−15%", note: "Peak phase amps, measured with an arm on a scale. The back-EMF gave 0.145." },
   { what: "Magnet flux linkage", sim: "15.6 mWb", real: "13.8 mWb", delta: "−11%", note: "The biggest difference. The real stack is 30 plates, shorter than the simulated one." },
   { what: "Phase resistance", sim: "0.281 Ω", real: "0.256 Ω", delta: "−9%", note: "My end turns are shorter than the model assumed." },
   { what: "Phase inductance", sim: "0.299 mH", real: "0.308 mH", delta: "+3%", note: "Close, so the turn count is right." },
   { what: "Speed per volt", sim: "50.5 rpm/V", real: "57.3 rpm/V", delta: "+13%", note: "Less flux means it spins faster on the same voltage." },
-  { what: "Torque droop at high current", sim: "−1.4%", real: "−1.5%", delta: "match", note: "The steel is not saturating, same as the simulation." },
+  { what: "Torque droop at 11 amps", sim: "−1.4%", real: "−1.5%", delta: "match", note: "The steel is not saturating, same as the simulation." },
   { what: "Cogging, peak to peak", sim: "9 mN·m", real: "39 mN·m", delta: "4×", note: "The extra comes at 12, 14, 24 and 28 per turn, from parts that aren't identical." },
   { what: "Drag at 1,000 rpm", sim: "not modelled", real: "14 W", delta: "new", note: "Loss in the thick mild steel plates." },
 ]
@@ -284,11 +298,13 @@ export const specs: { label: string; value: string }[] = [
   { label: "Air gap", value: "1.2 mm, as designed" },
   { label: "Phase resistance", value: "0.256 Ω" },
   { label: "Phase inductance", value: "0.31 mH" },
-  { label: "Torque constant", value: "0.145 N·m per amp" },
+  { label: "Torque constant", value: "0.141 N·m per amp" },
   { label: "Speed constant", value: "57 rpm per volt" },
-  { label: "Peak torque", value: "1.57 N·m at 10.9 A" },
-  { label: "Continuous torque", value: "about 1.15 N·m" },
-  { label: "Top speed", value: "2,605 rpm on 48 V" },
+  { label: "Peak torque", value: "about 2.6 N·m at 19 A" },
+  { label: "Continuous torque", value: "about 1.1 N·m" },
+  { label: "Peak power in", value: "719 W on 52 V, for 5 ms" },
+  { label: "Peak power to the rotor", value: "545 W" },
+  { label: "Top speed", value: "2,780 rpm on 52 V, 2,605 on 48 V" },
   { label: "Rotor inertia", value: "6.2 × 10⁻⁴ kg·m²" },
   { label: "Cogging", value: "39 mN·m peak to peak" },
   { label: "Drag", value: "14 W at 1,000 rpm" },

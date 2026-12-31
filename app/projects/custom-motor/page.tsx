@@ -16,6 +16,8 @@ import SlotExplorer, { CornerFillet } from "@/components/motor/slot-explorer"
 import TelemetryVideo from "@/components/motor/telemetry-video"
 import BurstVideo from "@/components/motor/burst-video"
 import AutoVideo from "@/components/motor/auto-video"
+import { PlateLeak, StackHeight } from "@/components/motor/plate-diagrams"
+import MotorSong from "@/components/motor/motor-song"
 import { INK, LineChart } from "@/components/motor/charts"
 
 
@@ -90,7 +92,6 @@ export default function MotorPage() {
   const steadyRev = data.steady.filter((r) => r.dir === "rev")
   const emfPoints = [...steadyFwd, ...steadyRev].map((r) => [r.rpm, r.emf] as [number, number])
   const dragPoints = steadyFwd.map((r) => [r.rpm, r.dragW] as [number, number])
-  const burst = data.burst.filter((r) => r[0] <= 330)
   const linearity = data.linearity.map((r) => [r.i, r.acc] as [number, number]).sort((p, q) => p[0] - q[0])
 
   return (
@@ -119,10 +120,10 @@ export default function MotorPage() {
             make. So I built one from scratch.
           </p>
           <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 md:mt-14 md:grid-cols-4">
-            <Stat value="12 / 14" label="Slots and poles" />
             <Stat value="240" label="Turns of wire, by hand" />
-            <Stat value="1.57" unit="N·m" label="Peak torque on the bench" />
-            <Stat value="2,605" unit="rpm" label="Top speed on 48 V" />
+            <Stat value="2.6" unit="N·m" label="Peak torque on the bench" />
+            <Stat value="719" unit="W" label="Peak power in, on 52 V" />
+            <Stat value="2,780" unit="rpm" label="Top speed on 52 V" />
           </div>
         </header>
 
@@ -345,32 +346,7 @@ export default function MotorPage() {
           </Prose>
           <TelemetryVideo />
           <div className="mt-6 md:mt-8">
-            <BurstVideo>
-              <Figure title="One acceleration burst" takeaway="300 to 1,200 rpm in 39 ms at about 11 amps, then back down.">
-                <LineChart
-                  height={240}
-                  xLabel="milliseconds"
-                  yLabel="rpm"
-                  xDomain={[0, 330]}
-                  yDomain={[0, 1300]}
-                  series={[{ name: "Speed", color: INK.measured, points: burst.map((r) => [r[0], r[1]] as [number, number]) }]}
-                />
-                <div className="mt-2">
-                  <LineChart
-                    height={180}
-                    xLabel="milliseconds"
-                    yLabel="amps"
-                    xDomain={[0, 330]}
-                    yDomain={[-14, 14]}
-                    series={[{ name: "Current", color: INK.second, points: burst.map((r) => [r[0], r[2]] as [number, number]), width: 1.25 }]}
-                  />
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-foreground/60">
-                  One burst as the controller logged it, at 8,000 samples a second, from a later run of the same test. Positive current speeds it up and negative current
-                  brakes it.
-                </p>
-              </Figure>
-            </BurstVideo>
+            <BurstVideo />
           </div>
           <div className="mt-6 md:mt-8">
             <AnnotatedPhoto photo={photos.bench} className="mx-auto max-w-4xl" />
@@ -380,7 +356,8 @@ export default function MotorPage() {
         <Section n="08" title="Simulation vs. measured">
           <Prose>
             <p>
-              I had a simulation of this exact motor, so I wanted to see how close it was. I ran 17 tests in one afternoon.
+              I had a simulation of this exact motor, so I wanted to see how close it was. I ran 17 tests in one
+              afternoon in November and more in December.
 </p>
             <p>
               <strong>Most of it matched.</strong> The main difference is that the motor makes about 11 percent less magnetic flux than
@@ -402,18 +379,50 @@ export default function MotorPage() {
                 ]}
               />
             </Figure>
-            <Figure title="Torque linearity" takeaway="Acceleration rises in a straight line with current up to 11 amps, so the steel isn't saturating.">
+            <Figure title="Torque linearity" takeaway="Acceleration stays close to a straight line with current all the way to 19 amps.">
               <LineChart
                 xLabel="amps"
                 yLabel="rev/s²"
-                xDomain={[0, 12]}
-                yDomain={[0, 420]}
+                xDomain={[0, 20]}
+                yDomain={[0, 750]}
                 series={[
-                  { name: "Straight line", color: INK.sim, points: [[0.95, 0], [12, 418]], dashed: true, labelAt: "none" },
-                  { name: "Measured", color: INK.measured, points: linearity, dots: true, line: false },
+                  { name: "Straight line", color: INK.sim, points: [[0.95, 0], [20, 720]], dashed: true, labelAt: "none" },
+                  { name: "November", color: INK.measured, points: linearity, dots: true, line: false },
+                  { name: "December", color: INK.third, points: data.linearityHigh as [number, number][], dots: true, line: false },
                 ]}
               />
             </Figure>
+          </div>
+
+          <div className="mt-12 grid items-center gap-8 md:mt-16 md:grid-cols-2 md:gap-12">
+            <Prose>
+              <p>
+                <strong>I also measured the torque directly.</strong> I put a 200 mm arm on the shaft, let it push on a kitchen scale and
+                stepped the current up and down.
+              </p>
+              <p>It makes 0.141 N·m per amp, within about 3 percent of what the back-EMF said.</p>
+            </Prose>
+            <AnnotatedPhoto photo={photos.torqueArm} />
+          </div>
+          <div className="my-10 grid items-start gap-6 md:grid-cols-2 md:gap-8">
+            <Figure title="Pushing on a scale" takeaway="Every extra amp adds about 72 grams at the end of the arm.">
+              <LineChart
+                xLabel="amps"
+                yLabel="grams"
+                xDomain={[0, 4.5]}
+                yDomain={[0, 400]}
+                legend
+                series={[
+                  { name: "Simulated torque per amp", color: INK.sim, points: [[0, 24], [4.4, 394]], dashed: true },
+                  { name: "Measured", color: INK.measured, points: data.arm as [number, number][], dots: true, line: false },
+                ]}
+              />
+              <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+                Both start at 24 grams, which is where the measured line meets zero amps. I wiggled the current at each step so friction
+                didn&apos;t hold the arm.
+              </p>
+            </Figure>
+            <AnnotatedPhoto photo={photos.torqueScale} />
           </div>
 
           <div className="mt-6 overflow-hidden rounded-2xl bg-card md:mt-8">
@@ -438,19 +447,21 @@ export default function MotorPage() {
             ))}
           </div>
 
-          <Prose className="mt-12">
+          <div className="mt-12 grid items-center gap-8 md:mt-16 md:grid-cols-2 md:gap-12">
+            <Prose>
+              <p>
+                <strong>Why is the flux low?</strong> Mostly the stack height. I simulated 25.4 mm of steel, the same as the magnets, and
+                ended up gluing 22.9 mm.
+              </p>
+              <p>The rest is probably a slightly bigger air gap and magnets a little under their datasheet strength.</p>
+            </Prose>
+            <StackHeight />
+          </div>
+          <Prose className="mt-12 md:mt-16">
             <p>
-              <strong>Why is the flux low?</strong> Mostly the stack height. The simulation assumed a 25.4 mm stack, the same length as the
-              magnets. I ended up gluing 30 plates, which is 22.9 mm, so there is about 10 percent less steel in the field than the
-              simulation had. The rest is probably a slightly bigger air gap than 1.2 mm and magnets a little under their datasheet
-              strength. The plates being shorted together could also play a part, but the back-EMF stays in a straight line with speed,
-              so I think that shows up more as loss than as missing flux.
-</p>
-            <p>
-              Cogging is about four times what the simulation predicted. An ideal 12 slot, 14 pole motor only cogs 84 times per turn, and
-              that part is small, like the simulation said. Most of what I measured is at 12, 14, 24 and 28 times per turn. Those show up
-              when the teeth or magnets aren&apos;t identical, which makes sense for something glued together by hand.
-</p>
+              <strong>Why does it cog more?</strong> The teeth and magnets aren&apos;t all identical, which makes sense for something glued
+              together by hand.
+            </p>
           </Prose>
 
           <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-8">
@@ -476,22 +487,25 @@ export default function MotorPage() {
             </Figure>
           </div>
 
-          <Prose className="mt-12">
+          <div className="mt-12 grid items-center gap-8 md:mt-16 md:grid-cols-2 md:gap-12">
+            <Prose>
+              <p>
+                <strong>The plates aren&apos;t insulated from each other.</strong> I thought the epoxy would keep them apart, but my
+                multimeter beeps from the top plate to the bottom plate.
+              </p>
+              <p>So current can loop through the whole stack, and some of that 14 watts is probably from this.</p>
+              <p>
+                The rest is mostly the steel. I used mild steel more than twice as thick as proper motor steel because it was easy to get
+                laser cut.
+              </p>
+            </Prose>
+            <PlateLeak />
+          </div>
+          <Prose className="mt-12 md:mt-16">
             <p>
-              That loss is mostly from the steel. Proper motor laminations are thin silicon steel. I used plain mild steel more than twice
-              as thick because it was easy to get laser cut. The simulation predicted about the same torque with more loss at speed, and
-              that is what I measured.
+              <strong>I also ran heating tests</strong> with the rotor stalled. There is no temperature sensor in the motor, so the
+              temperature comes from how much the copper&apos;s resistance changes.
             </p>
-            <p>
-              The plates also aren&apos;t insulated from each other like I thought they would be. When I checked with a multimeter, I
-              measured continuity between the top plate and the bottom plate. So the epoxy didn&apos;t isolate them, and current can flow
-              from plate to plate. That is exactly what laminations are supposed to prevent, so some of this loss is probably from that.
-</p>
-            <p>
-              I also ran heating tests. Holding 8 amps with the rotor stalled took the winding from room temperature to 75 °C in five
-              minutes. At 11 amps it went up 56 degrees in one minute. There is no temperature sensor in the motor, so the test script
-              calculates the temperature from the change in the copper&apos;s resistance.
-</p>
           </Prose>
           <div className="mt-8">
             <Figure title="Winding temperature, stalled" takeaway="It can hold about 8 amps continuously. 11 amps is only good for a few seconds.">
@@ -510,15 +524,76 @@ export default function MotorPage() {
           </div>
           <Prose className="mt-12">
             <p>
-              One thing went wrong. After the heating tests, the motor needed more and more current to hold the same speed and then
-              couldn&apos;t hold it at all. The encoder offset had shifted by 82 electrical degrees, so the controller was driving the coils
-              at the wrong time. I don&apos;t know yet what moved. I adjusted the encoder, checked that the offset stayed within a degree,
-              and reran the test.
-</p>
+              <strong>One thing went wrong.</strong> The encoder was on a cardboard mount and it moved, so the controller was driving the
+              coils at the wrong time until the motor couldn&apos;t hold its speed. I fixed it and reran the test.
+            </p>
+            <p>
+              <strong>One thing I can&apos;t explain yet.</strong> In the arm test the shaft twisted about 4 degrees at 5 amps and sprang
+              back. It could be the motor mount or the 3D printed hub on the arm.
+            </p>
           </Prose>
         </Section>
 
-        <Section n="09" title="Spec sheet">
+        <Section n="09" title="Full power">
+          <Prose>
+            <p>
+              I wanted to know how much power it can take. There is nothing on the shaft, so I load it by throwing its own rotor up to
+              speed as hard as possible.
+            </p>
+            <p>
+              On 48 volts it peaked at 644 watts. On 52 volts it peaked at <strong>719 watts</strong> and went from 600 to over 2,200 rpm
+              in about 50 milliseconds.
+            </p>
+          </Prose>
+          <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-8">
+            <Figure title="Power from the supply" takeaway="More voltage lets it keep pulling power at higher speed.">
+              <LineChart
+                xLabel="milliseconds"
+                yLabel="watts"
+                xDomain={[0, 130]}
+                yDomain={[0, 800]}
+                legend
+                series={[
+                  { name: "48 V", color: INK.third, points: data.power48.map((r) => [r[0], r[2]] as [number, number]) },
+                  { name: "52 V", color: INK.measured, points: data.power52.map((r) => [r[0], r[2]] as [number, number]) },
+                ]}
+              />
+            </Figure>
+            <Figure title="Speed in the same bursts" takeaway="Both launches are the same until the voltage starts to run out.">
+              <LineChart
+                xLabel="milliseconds"
+                yLabel="rpm"
+                xDomain={[0, 130]}
+                yDomain={[0, 3000]}
+                legend
+                series={[
+                  { name: "48 V", color: INK.third, points: data.power48.map((r) => [r[0], r[1]] as [number, number]) },
+                  { name: "52 V", color: INK.measured, points: data.power52.map((r) => [r[0], r[1]] as [number, number]) },
+                ]}
+              />
+            </Figure>
+          </div>
+          <Prose className="mt-12">
+            <p>
+              The power drops off because the magnets make more voltage the faster it spins, until the supply can&apos;t push current in.
+              It can only do this for a moment before the winding gets too hot.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section n="10" title="Motors are instruments too!">
+          <Prose>
+            <p>
+              Wiggling the current at 440 Hz makes the motor hum an A, so I wrote a player for it.
+              Jingle Bells peaked at 9.8 amps and warmed the winding by about 6{"\u00a0"}°C.
+            </p>
+          </Prose>
+          <div className="mt-10">
+            <MotorSong />
+          </div>
+        </Section>
+
+        <Section n="11" title="Spec sheet">
           <dl className="grid grid-cols-2 gap-x-5 sm:gap-x-10 lg:grid-cols-4">
             {specs.map((sp) => (
               <div key={sp.label} className="border-t border-foreground/15 py-3">
@@ -530,12 +605,12 @@ export default function MotorPage() {
             ))}
           </dl>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/60">
-            Everything electrical is measured on the bench. Torque figures come from current and the measured torque constant, since I
-            don&apos;t have a torque sensor yet. Currents are peak phase amps.
+            Everything electrical is measured on the bench. Torque per amp was measured with an arm on a scale up to 4 amps. Above that,
+            torque is worked out from the current and checked against how fast the rotor speeds up. Currents are peak phase amps.
           </p>
         </Section>
 
-        <Section n="10" title="What I learned">
+        <Section n="12" title="What I learned">
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
             {lessons.map((l, i) => (
               <div key={l.title} className="border-t border-foreground/20 pt-4">
