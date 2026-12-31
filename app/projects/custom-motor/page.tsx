@@ -17,6 +17,7 @@ import TelemetryVideo from "@/components/motor/telemetry-video"
 import BurstVideo from "@/components/motor/burst-video"
 import AutoVideo from "@/components/motor/auto-video"
 import { PlateLeak, StackHeight } from "@/components/motor/plate-diagrams"
+import RobotActuators from "@/components/motor/robot-actuators"
 import MotorSong from "@/components/motor/motor-song"
 import { INK, LineChart } from "@/components/motor/charts"
 
@@ -155,6 +156,7 @@ export default function MotorPage() {
 
       <div className="mx-auto max-w-[1200px] px-4 pb-10 md:px-8">
         <Section n="01" title="Why build one">
+          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
           <Prose>
             <p>
               When I was reading about what the most important and most scarce things in robotics are, it was the actuators. They account
@@ -171,6 +173,8 @@ export default function MotorPage() {
               done. I&apos;m still testing it, and I want to build a robot arm from scratch with this actuator.
 </p>
           </Prose>
+            <RobotActuators />
+          </div>
         </Section>
 
         <Section n="02" title="How it works">
